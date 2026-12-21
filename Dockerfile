@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24-alpine AS web-build
+FROM node:26-alpine AS web-build
 WORKDIR /src/Washabi.Web
 COPY src/Washabi.Web/package.json src/Washabi.Web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
