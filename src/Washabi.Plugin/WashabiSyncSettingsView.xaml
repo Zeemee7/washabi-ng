@@ -1,0 +1,29 @@
+<UserControl x:Class="Washabi.Plugin.WashabiSyncSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             MinWidth="420">
+    <StackPanel Margin="12">
+        <TextBlock Text="Server URL" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <TextBox x:Name="ServerUrlBox"
+                 Text="{Binding ServerUrl, UpdateSourceTrigger=PropertyChanged}"
+                 ToolTip="For example https://games.simon-erhardt.de or http://localhost:8080" />
+        <TextBlock Text="API key" FontWeight="SemiBold" Margin="0,14,0,4" />
+        <PasswordBox x:Name="ApiKeyBox"
+                     PasswordChanged="ApiKeyBox_PasswordChanged"
+                     ToolTip="The WASHABI_API_KEY configured on the Washabi server" />
+        <TextBlock Text="Washabi Sync synchronizes your visible Playnite games, using DuplicateHider groups to combine duplicate copies, whenever Playnite has finished updating its libraries."
+                   TextWrapping="Wrap"
+                   Margin="0,14,0,0"
+                   Opacity="0.8" />
+        <StackPanel Orientation="Horizontal" Margin="0,14,0,0" VerticalAlignment="Center">
+            <Button x:Name="TestConnectionButton"
+                    Content="Test connection"
+                    Click="TestConnectionButton_Click"
+                    Padding="12,4" />
+            <TextBlock x:Name="StatusText"
+                       Margin="12,0,0,0"
+                       VerticalAlignment="Center"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

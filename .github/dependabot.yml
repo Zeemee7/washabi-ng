@@ -1,0 +1,73 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 4
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 4
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: "npm"
+    directory: "/src/Washabi.Web"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 4
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: "nuget"
+    directory: "/src/Washabi.Shared"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 4
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: "nuget"
+    directory: "/src/Washabi.Server"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 4
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: "nuget"
+    directory: "/src/Washabi.Server.Tests"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 4
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: "nuget"
+    directory: "/src/Washabi.Plugin.Core"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 4
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: "nuget"
+    directory: "/src/Washabi.Plugin.Core.Tests"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 4
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: "nuget"
+    directory: "/src/Washabi.Plugin"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 4
+    open-pull-requests-limit: 10

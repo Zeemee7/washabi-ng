@@ -1,0 +1,14 @@
+.git
+.opencode
+.github
+**/bin
+**/obj
+**/node_modules
+src/Washabi.Server/wwwroot
+src/Washabi.Web/test-results
+src/Washabi.Web/playwright-report
+src/Washabi.Web/blob-report
+artifacts
+data
+docs
+requirements.md

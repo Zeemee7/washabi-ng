@@ -1,0 +1,23 @@
+# .NET
+bin/
+obj/
+*.user
+TestResults/
+
+# Node
+node_modules/
+src/Washabi.Web/test-results/
+src/Washabi.Web/playwright-report/
+src/Washabi.Web/blob-report/
+
+# Generated frontend assets hosted by the server
+src/Washabi.Server/wwwroot/
+
+# Build and runtime data
+artifacts/
+data/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store

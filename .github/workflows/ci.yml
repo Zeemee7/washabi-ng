@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet:
+    name: .NET tests and plugin build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Test server and shared logic
+        run: dotnet test src/Washabi.Server.Tests/Washabi.Server.Tests.csproj -c Release
+      - name: Test plugin core
+        run: dotnet test src/Washabi.Plugin.Core.Tests/Washabi.Plugin.Core.Tests.csproj -c Release
+      - name: Build Playnite plugin
+        run: dotnet build src/Washabi.Plugin/Washabi.Plugin.csproj -c Release
+      - name: Package Playnite plugin
+        run: |
+          chmod +x scripts/package-plugin.sh
+          ./scripts/package-plugin.sh 20260101.000000.0.0
+          test -f artifacts/washabi-playnite-plugin.pext
+
+  web:
+    name: Web tests and end-to-end tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: src/Washabi.Web/package-lock.json
+      - name: Install web dependencies
+        working-directory: src/Washabi.Web
+        run: npm ci --no-audit --no-fund
+      - name: Unit tests
+        working-directory: src/Washabi.Web
+        run: npm test
+      - name: Typecheck and build frontend
+        working-directory: src/Washabi.Web
+        run: npm run build
+      - name: Install Playwright browser
+        working-directory: src/Washabi.Web
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        working-directory: src/Washabi.Web
+        run: npx playwright test
+
+  docker:
+    name: Docker image build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          build-args: VERSION=dev
+          tags: washabi:ci

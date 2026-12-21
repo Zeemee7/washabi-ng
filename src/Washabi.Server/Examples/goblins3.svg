@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" role="img" aria-label="Goblins 3 example cover">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#04170f"/>
+      <stop offset="0.55" stop-color="#0c3a27"/>
+      <stop offset="1" stop-color="#03100c"/>
+    </linearGradient>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c6ff3d"/>
+      <stop offset="1" stop-color="#00f0ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <g opacity="0.25" stroke="#c6ff3d" stroke-width="2">
+    <circle cx="300" cy="420" r="225"/>
+    <circle cx="300" cy="420" r="180" stroke-dasharray="10 18"/>
+    <path d="M75 420 H525 M300 195 V645"/>
+  </g>
+  <path d="M300 240 C220 240 175 310 185 395 C195 475 245 520 300 540 C355 520 405 475 415 395 C425 310 380 240 300 240 Z" fill="#0b2b1e" stroke="url(#neon)" stroke-width="12"/>
+  <path d="M190 330 L115 285 L165 385 Z" fill="#0b2b1e" stroke="#ff2bd6" stroke-width="10"/>
+  <path d="M410 330 L485 285 L435 385 Z" fill="#0b2b1e" stroke="#ff2bd6" stroke-width="10"/>
+  <circle cx="255" cy="390" r="23" fill="#c6ff3d"/>
+  <circle cx="345" cy="390" r="23" fill="#c6ff3d"/>
+  <circle cx="262" cy="396" r="9" fill="#03100c"/>
+  <circle cx="338" cy="396" r="9" fill="#03100c"/>
+  <path d="M245 465 Q300 510 355 465" fill="none" stroke="#ff2bd6" stroke-width="12" stroke-linecap="round"/>
+  <path d="M220 540 L300 610 L380 540" fill="none" stroke="url(#neon)" stroke-width="12" stroke-linecap="round"/>
+  <text x="300" y="715" text-anchor="middle" font-family="Impact, 'Arial Black', sans-serif" font-size="114" letter-spacing="3" fill="url(#neon)">GOBLINS</text>
+  <text x="300" y="825" text-anchor="middle" font-family="Impact, 'Arial Black', sans-serif" font-size="118" fill="#ff2bd6">3</text>
+  <text x="300" y="780" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" letter-spacing="8" fill="#d9ffe7">EXAMPLE · 1993</text>
+  <rect x="24" y="24" width="552" height="852" rx="18" fill="none" stroke="#ff2bd6" stroke-opacity="0.3" stroke-width="2"/>
+</svg>

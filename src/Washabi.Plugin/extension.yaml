@@ -1,0 +1,10 @@
+Id: washabi-playnite-plugin
+Name: Washabi Sync
+Author: Simon Erhardt
+Version: 0.0.0.0
+Module: WashabiSync.dll
+Type: GenericPlugin
+Icon: icon.png
+Links:
+  - Name: GitHub
+    Url: https://github.com/Zeemee7/washabi-ng
