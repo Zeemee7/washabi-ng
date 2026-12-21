@@ -7,7 +7,7 @@ RUN npm ci --no-audit --no-fund
 COPY src/Washabi.Web ./
 RUN npm run build
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS server-build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS server-build
 WORKDIR /src
 COPY Directory.Build.props ./
 COPY src/Washabi.Shared/Washabi.Shared.csproj src/Washabi.Shared/
