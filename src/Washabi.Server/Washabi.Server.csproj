@@ -6,7 +6,7 @@
     <Version>0.0.0-dev</Version>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
     <ProjectReference Include="..\Washabi.Shared\Washabi.Shared.csproj" />
   </ItemGroup>
   <ItemGroup>
