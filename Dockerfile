@@ -18,7 +18,7 @@ COPY src/Washabi.Server src/Washabi.Server/
 COPY --from=web-build /src/Washabi.Server/wwwroot src/Washabi.Server/wwwroot/
 RUN dotnet publish src/Washabi.Server/Washabi.Server.csproj -c Release -o /app/publish --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="Washabi" \
       org.opencontainers.image.version="${VERSION}" \
