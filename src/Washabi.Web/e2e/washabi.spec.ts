@@ -157,7 +157,7 @@ test('synchronized games replace examples; search, detail view and HTML sanitiza
   await expect(xssDialog.locator('[onerror]')).toHaveCount(0);
 });
 
-test('sorting and filters cover all metadata fields', async ({ page }) => {
+test('sorting and filters cover all supported fields', async ({ page }) => {
   await seedGames(standardGames);
   await page.goto('/');
   await expect(page.locator('.game-card')).toHaveCount(5);
@@ -182,7 +182,8 @@ test('sorting and filters cover all metadata fields', async ({ page }) => {
   const sourceGroup = panel.getByRole('group', { name: 'Source libraries' });
   const statusGroup = panel.getByRole('group', { name: 'Completion status' });
   const categoryGroup = panel.getByRole('group', { name: 'Categories' });
-  const linkGroup = panel.getByRole('group', { name: 'Store links' });
+  await expect(panel.getByRole('group')).toHaveCount(6);
+  await expect(panel.getByRole('group', { name: 'Store links' })).toHaveCount(0);
 
   await sourceGroup.getByLabel('GOG').check();
   await expect(page.locator('.game-card')).toHaveCount(4);
@@ -196,10 +197,6 @@ test('sorting and filters cover all metadata fields', async ({ page }) => {
   await panel.getByRole('button', { name: 'Clear all' }).click();
 
   await categoryGroup.getByLabel('Strategy', { exact: true }).check();
-  await expect(page.locator('.game-card')).toHaveCount(2);
-  await panel.getByRole('button', { name: 'Clear all' }).click();
-
-  await linkGroup.getByLabel('Steam', { exact: true }).check();
   await expect(page.locator('.game-card')).toHaveCount(2);
   await panel.getByRole('button', { name: 'Clear all' }).click();
 

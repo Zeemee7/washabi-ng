@@ -260,9 +260,16 @@ public sealed class ServerApiTests
         Assert.Equal(["Command & Conquer", "Doom", "The Witcher 3"],
             sorted.GetProperty("items").EnumerateArray().Select(e => e.GetProperty("title").GetString()!).ToArray());
 
-        var filtered = await client.GetFromJsonAsync<JsonElement>("/api/games?source=GOG&status=Beaten&category=RPG&link=GOG");
+        var filtered = await client.GetFromJsonAsync<JsonElement>("/api/games?source=GOG&status=Beaten&category=RPG");
         Assert.Equal(1, filtered.GetProperty("total").GetInt32());
         Assert.Equal("The Witcher 3", filtered.GetProperty("items")[0].GetProperty("title").GetString());
+
+        // Store links are detail metadata and are no longer a filter field.
+        var ignoredLinkFilter = await client.GetFromJsonAsync<JsonElement>("/api/games?link=GOG");
+        Assert.Equal(3, ignoredLinkFilter.GetProperty("total").GetInt32());
+
+        var facets = await client.GetFromJsonAsync<JsonElement>("/api/facets");
+        Assert.False(facets.TryGetProperty("storeLinks", out _));
 
         var ranged = await client.GetFromJsonAsync<JsonElement>(
             "/api/games?yearFrom=1990&yearTo=2000&scoreFrom=88&addedFrom=2026-02-01&addedTo=2026-03-01");

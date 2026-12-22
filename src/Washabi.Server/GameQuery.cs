@@ -13,7 +13,6 @@ public sealed class GameQuery
     public List<string> Sources { get; init; } = [];
     public List<string> Categories { get; init; } = [];
     public List<string> Statuses { get; init; } = [];
-    public List<string> Links { get; init; } = [];
     public int? YearFrom { get; init; }
     public int? YearTo { get; init; }
     public int? ScoreFrom { get; init; }
@@ -100,7 +99,6 @@ public sealed class GameQuery
             Sources = ReadMultiValue(values["source"]),
             Categories = ReadMultiValue(values["category"]),
             Statuses = ReadMultiValue(values["status"]),
-            Links = ReadMultiValue(values["link"]),
             YearFrom = yearFrom,
             YearTo = yearTo,
             ScoreFrom = scoreFrom,

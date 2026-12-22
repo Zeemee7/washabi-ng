@@ -104,7 +104,6 @@ public sealed class LibraryQueryTests
         Assert.Equal(["a", "c", "d"], Ids(new GameQuery { Sources = ["steam", "epic"] }));
         Assert.Equal(["b"], Ids(new GameQuery { Categories = ["RPG"] }));
         Assert.Equal(["a", "b"], Ids(new GameQuery { Statuses = ["Played", "Beaten"] }));
-        Assert.Equal(["a", "b"], Ids(new GameQuery { Links = ["GOG"] }));
         Assert.Equal(["a"], Ids(new GameQuery { YearFrom = 1994, YearTo = 2000 }));
         Assert.Equal(["a", "b"], Ids(new GameQuery { ScoreFrom = 88 }));
         Assert.Equal(["c"], Ids(new GameQuery { ScoreTo = 88 }));
@@ -117,8 +116,7 @@ public sealed class LibraryQueryTests
         {
             Sources = ["GOG"],
             Categories = ["RPG"],
-            Statuses = ["Beaten"],
-            Links = ["GOG"]
+            Statuses = ["Beaten"]
         }));
     }
 
@@ -140,7 +138,6 @@ public sealed class LibraryQueryTests
         Assert.Equal(["Epic", "GOG", "Steam"], facets.Sources);
         Assert.Equal(["Action", "RPG", "RTS", "Strategy"], facets.Categories);
         Assert.Equal(["Beaten", "Played", "Playing"], facets.Statuses);
-        Assert.Equal(["GOG", "Steam"], facets.StoreLinks);
         Assert.Equal(1993, facets.ReleaseYearMin);
         Assert.Equal(2015, facets.ReleaseYearMax);
         Assert.Equal(87, facets.CriticScoreMin);

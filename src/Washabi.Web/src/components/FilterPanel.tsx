@@ -97,13 +97,6 @@ export function FilterPanel({ open, facets, filters, onChange, onClear, onClose 
             selected={filters.categories}
             onToggle={(value) => update({ categories: toggleValue(filters.categories, value) })}
           />
-          <FacetList
-            title="Store links"
-            options={facets?.storeLinks ?? []}
-            selected={filters.links}
-            onToggle={(value) => update({ links: toggleValue(filters.links, value) })}
-          />
-
           <fieldset className="filter-section">
             <legend>Release year</legend>
             <div className="range-row">

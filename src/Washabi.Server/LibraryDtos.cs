@@ -44,7 +44,6 @@ public sealed class FacetsResponse
     public required List<string> Sources { get; init; }
     public required List<string> Categories { get; init; }
     public required List<string> Statuses { get; init; }
-    public required List<string> StoreLinks { get; init; }
     public int? ReleaseYearMin { get; init; }
     public int? ReleaseYearMax { get; init; }
     public int? CriticScoreMin { get; init; }

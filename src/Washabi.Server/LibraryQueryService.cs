@@ -60,7 +60,6 @@ public sealed class LibraryQueryService
         var sources = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var categories = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var statuses = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var storeLinks = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var years = new List<int>();
         var scores = new List<int>();
         var dates = new List<DateTimeOffset>();
@@ -88,15 +87,6 @@ public sealed class LibraryQueryService
                 statuses.Add(game.CompletionStatus);
             }
 
-            foreach (var link in game.StoreLinks)
-            {
-                var name = EffectiveLinkName(link);
-                if (!string.IsNullOrWhiteSpace(name))
-                {
-                    storeLinks.Add(name);
-                }
-            }
-
             if (game.ReleaseYear.HasValue)
             {
                 years.Add(game.ReleaseYear.Value);
@@ -118,7 +108,6 @@ public sealed class LibraryQueryService
             Sources = SortNames(sources),
             Categories = SortNames(categories),
             Statuses = SortNames(statuses),
-            StoreLinks = SortNames(storeLinks),
             ReleaseYearMin = years.Count == 0 ? null : years.Min(),
             ReleaseYearMax = years.Count == 0 ? null : years.Max(),
             CriticScoreMin = scores.Count == 0 ? null : scores.Min(),
@@ -158,20 +147,6 @@ public sealed class LibraryQueryService
              !query.Statuses.Contains(game.CompletionStatus, StringComparer.OrdinalIgnoreCase)))
         {
             return false;
-        }
-
-        if (query.Links.Count > 0)
-        {
-            var linkMatches = game.StoreLinks.Any(link =>
-                query.Links.Any(filter =>
-                    string.Equals(link.Name, filter, StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(EffectiveLinkName(link), filter, StringComparison.OrdinalIgnoreCase) ||
-                    (Uri.TryCreate(link.Url, UriKind.Absolute, out var uri) &&
-                     string.Equals(uri.Host, filter, StringComparison.OrdinalIgnoreCase))));
-            if (!linkMatches)
-            {
-                return false;
-            }
         }
 
         if (query.YearFrom.HasValue || query.YearTo.HasValue)
@@ -234,21 +209,6 @@ public sealed class LibraryQueryService
     private static bool ContainsAny(IEnumerable<string> values, List<string> filters)
     {
         return values.Any(value => filters.Contains(value, StringComparer.OrdinalIgnoreCase));
-    }
-
-    private static string EffectiveLinkName(StoreLinkDto link)
-    {
-        if (!string.IsNullOrWhiteSpace(link.Name))
-        {
-            return link.Name;
-        }
-
-        if (Uri.TryCreate(link.Url, UriKind.Absolute, out var uri))
-        {
-            return uri.Host;
-        }
-
-        return link.Url;
     }
 
     private static bool TryParseDate(string? value, out DateTimeOffset result)

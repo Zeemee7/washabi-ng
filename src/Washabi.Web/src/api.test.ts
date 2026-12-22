@@ -20,7 +20,6 @@ describe('api helpers', () => {
         sources: ['Steam', 'GOG'],
         categories: ['Strategy'],
         statuses: ['Played'],
-        links: ['GOG'],
         yearFrom: '1990',
         scoreTo: '95',
         addedFrom: '2026-01-01'
@@ -34,7 +33,7 @@ describe('api helpers', () => {
     expect(params.getAll('source')).toEqual(['Steam', 'GOG']);
     expect(params.getAll('category')).toEqual(['Strategy']);
     expect(params.get('status')).toBe('Played');
-    expect(params.get('link')).toBe('GOG');
+    expect(params.has('link')).toBe(false);
     expect(params.get('yearFrom')).toBe('1990');
     expect(params.get('scoreTo')).toBe('95');
     expect(params.get('addedFrom')).toBe('2026-01-01');

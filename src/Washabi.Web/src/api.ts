@@ -34,7 +34,6 @@ export interface FacetsResponse {
   sources: string[];
   categories: string[];
   statuses: string[];
-  storeLinks: string[];
   releaseYearMin: number | null;
   releaseYearMax: number | null;
   criticScoreMin: number | null;
@@ -55,7 +54,6 @@ export interface FilterState {
   sources: string[];
   categories: string[];
   statuses: string[];
-  links: string[];
   yearFrom: string;
   yearTo: string;
   scoreFrom: string;
@@ -68,7 +66,6 @@ export const EMPTY_FILTERS: FilterState = {
   sources: [],
   categories: [],
   statuses: [],
-  links: [],
   yearFrom: '',
   yearTo: '',
   scoreFrom: '',
@@ -107,9 +104,6 @@ export function buildGamesQuery(params: GamesQueryParams): string {
   }
   for (const value of params.filters.statuses) {
     query.append('status', value);
-  }
-  for (const value of params.filters.links) {
-    query.append('link', value);
   }
   if (params.filters.yearFrom.trim()) {
     query.set('yearFrom', params.filters.yearFrom.trim());
@@ -172,8 +166,7 @@ export function countActiveFilters(filters: FilterState): number {
   let count =
     filters.sources.length +
     filters.categories.length +
-    filters.statuses.length +
-    filters.links.length;
+    filters.statuses.length;
   if (filters.yearFrom.trim() || filters.yearTo.trim()) count += 1;
   if (filters.scoreFrom.trim() || filters.scoreTo.trim()) count += 1;
   if (filters.addedFrom.trim() || filters.addedTo.trim()) count += 1;
