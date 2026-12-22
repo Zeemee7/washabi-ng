@@ -524,7 +524,7 @@ namespace Washabi.Plugin
             return new DateTimeOffset(added).ToUniversalTime();
         }
 
-        private static List<StoreLinkDto> GetStoreLinks(Game game)
+        private List<StoreLinkDto> GetStoreLinks(Game game)
         {
             var links = new List<StoreLinkDto>();
             if (game.Links == null)
@@ -534,16 +534,19 @@ namespace Washabi.Plugin
 
             foreach (var link in game.Links)
             {
-                if (link == null || string.IsNullOrWhiteSpace(link.Url))
+                if (link == null)
                 {
                     continue;
                 }
 
-                links.Add(new StoreLinkDto
+                if (StoreLinkNormalizer.TryNormalize(link.Name, link.Url, out var normalized))
                 {
-                    Name = link.Name ?? string.Empty,
-                    Url = link.Url
-                });
+                    links.Add(normalized);
+                }
+                else if (!string.IsNullOrWhiteSpace(link.Url))
+                {
+                    logger.Debug($"Washabi Sync skipped invalid store link '{link.Url}' for game '{game.Name}'.");
+                }
             }
 
             return links;

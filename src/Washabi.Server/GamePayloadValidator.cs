@@ -115,8 +115,9 @@ public static class GamePayloadValidator
                 return false;
             }
 
-            if (string.IsNullOrWhiteSpace(link.Url) || link.Url.Length > 2000 ||
-                !Uri.TryCreate(link.Url, UriKind.Absolute, out var uri) ||
+            var url = link.Url?.Trim();
+            if (string.IsNullOrWhiteSpace(url) || url.Length > 2000 ||
+                !Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
                 (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
             {
                 error = "Store link URLs must be absolute http or https URLs.";

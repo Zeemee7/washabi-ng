@@ -327,6 +327,12 @@ public sealed class ServerApiTests
 
         var badRemove = await client.PostAsJsonAsync("/api/sync/complete", new CompleteSyncRequest { RemovedIds = ["not-a-guid"] });
         Assert.Equal(HttpStatusCode.BadRequest, badRemove.StatusCode);
+
+        var whitespaceLink = SyncTestHelpers.CreateGame(
+            "Valid",
+            links: [new StoreLinkDto { Name = "GOG", Url = "  https://www.gog.com/game/doom  " }]);
+        var whitespaceLinkResponse = await SyncTestHelpers.UploadAsync(client, validId, whitespaceLink);
+        Assert.Equal(HttpStatusCode.OK, whitespaceLinkResponse.StatusCode);
     }
 
     [Fact]

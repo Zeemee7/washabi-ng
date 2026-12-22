@@ -69,6 +69,34 @@ public sealed class GameFingerprintTests
         Assert.NotEqual(GameFingerprint.Compute(original), GameFingerprint.Compute(changed));
     }
 
+    [Theory]
+    [InlineData("Steam", "https://store.steampowered.com/app/1", "Steam", "https://store.steampowered.com/app/1")]
+    [InlineData(" GOG ", "  https://www.gog.com/game/doom  ", "GOG", "https://www.gog.com/game/doom")]
+    [InlineData("GOG", "http://www.gog.com/game/doom", "GOG", "http://www.gog.com/game/doom")]
+    [InlineData("GOG", "www.gog.com/game/doom", "GOG", "https://www.gog.com/game/doom")]
+    [InlineData("Store", "example.com/path", "Store", "https://example.com/path")]
+    public void StoreLinkNormalizer_AcceptsAndTrimsValidWebLinks(string name, string url, string expectedName, string expectedUrl)
+    {
+        Assert.True(StoreLinkNormalizer.TryNormalize(name, url, out var link));
+        Assert.Equal(expectedName, link.Name);
+        Assert.Equal(expectedUrl, link.Url);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("steam://run/123")]
+    [InlineData("mailto:test@example.com")]
+    [InlineData("not a url")]
+    [InlineData("localhost:8080")]
+    [InlineData("https://")]
+    public void StoreLinkNormalizer_RejectsUnsafeOrInvalidLinks(string url)
+    {
+        Assert.False(StoreLinkNormalizer.TryNormalize("Store", url, out var link));
+        Assert.Null(link);
+    }
+
     [Fact]
     public void Normalizer_SortsListsAndDeduplicates()
     {
