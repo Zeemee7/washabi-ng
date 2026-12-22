@@ -32,5 +32,5 @@ Use the REST manifest/upsert/complete protocol and store the canonical metadata 
 
 - Every sync request requires `Authorization: Bearer <WASHABI_API_KEY>` and `X-Washabi-Protocol-Version: 1`. Missing or wrong credentials return 401; unsupported protocol versions return 426 with server version details. The plugin checks the manifest response protocol version as well.
 - The API key is compared in constant time (SHA-256 + fixed-time equality). It is configured on the server via `WASHABI_API_KEY` and in the plugin settings.
-- Validation rejects non-GUID ids, missing title/description/date, out-of-range years/scores, non-http(s) link URLs, unsupported thumbnail content types/sizes, and thumbnails whose magic bytes do not match the declared type. Request bodies are capped at 9 MB and thumbnails at 5 MB.
+- Validation rejects non-GUID ids, missing title/description/date, out-of-range years/scores, non-http(s) link URLs, unsupported thumbnail content types/sizes, and thumbnails whose magic bytes do not match the declared type. Request bodies are capped at 36 MB and thumbnails at 20 MB. The plugin additionally downsizes covers larger than 4 MB to at most 600×900 JPEG before upload.
 - Public read endpoints (`/api/games`, `/api/facets`, `/api/info`, `/health`) remain unauthenticated per requirements.

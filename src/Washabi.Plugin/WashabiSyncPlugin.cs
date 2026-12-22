@@ -608,11 +608,8 @@ namespace Washabi.Plugin
                             return Task.FromResult<ThumbnailPayload>(null);
                         }
 
-                        return Task.FromResult(new ThumbnailPayload
-                        {
-                            Bytes = File.ReadAllBytes(fullPath),
-                            ContentType = contentType
-                        });
+                        var bytes = File.ReadAllBytes(fullPath);
+                        return Task.Run(() => ThumbnailOptimizer.Optimize(bytes, contentType, logger), token);
                     }
                     catch (Exception exception)
                     {
@@ -666,7 +663,7 @@ namespace Washabi.Plugin
                             return null;
                         }
 
-                        return new ThumbnailPayload { Bytes = bytes, ContentType = contentType };
+                        return ThumbnailOptimizer.Optimize(bytes, contentType, logger);
                     }
                 }
             }

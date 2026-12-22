@@ -274,6 +274,30 @@ public sealed class ServerApiTests
     }
 
     [Fact]
+    public async Task Sync_AcceptsLargeThumbnailsBeyondFiveMegabytes()
+    {
+        using var factory = new WashabiServerFactory();
+        using var client = SyncTestHelpers.CreateAuthorizedClient(factory);
+        var id = Guid.NewGuid().ToString("D");
+        var largeImage = new byte[6 * 1024 * 1024];
+        Array.Copy(SyncTestHelpers.PngBytes, largeImage, SyncTestHelpers.PngBytes.Length);
+        var game = SyncTestHelpers.CreateGame("Large Cover Game");
+        game.Thumbnail = new ThumbnailDto
+        {
+            ContentType = "image/png",
+            DataBase64 = Convert.ToBase64String(largeImage)
+        };
+
+        var response = await SyncTestHelpers.UploadAsync(client, id, game);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var thumbnail = await client.GetAsync($"/api/games/{id}/thumbnail");
+        Assert.Equal(HttpStatusCode.OK, thumbnail.StatusCode);
+        Assert.Equal("image/png", thumbnail.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(largeImage.Length, (await thumbnail.Content.ReadAsByteArrayAsync()).Length);
+    }
+
+    [Fact]
     public async Task Sync_RejectsInvalidPayloads()
     {
         using var factory = new WashabiServerFactory();

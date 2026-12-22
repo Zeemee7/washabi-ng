@@ -5,6 +5,9 @@ namespace Washabi.Server;
 
 public static class GamePayloadValidator
 {
+    public const int MaxThumbnailBytes = 20 * 1024 * 1024;
+    private const int MaxThumbnailBase64Length = 28_000_000;
+
     private static readonly HashSet<string> AllowedThumbnailTypes = new(StringComparer.OrdinalIgnoreCase)
     {
         "image/png", "image/jpeg", "image/webp", "image/gif"
@@ -135,7 +138,7 @@ public static class GamePayloadValidator
             }
 
             if (string.IsNullOrWhiteSpace(request.Thumbnail.DataBase64) ||
-                request.Thumbnail.DataBase64.Length > 8_000_000)
+                request.Thumbnail.DataBase64.Length > MaxThumbnailBase64Length)
             {
                 error = "Thumbnail data is missing or too large.";
                 return false;
@@ -151,9 +154,9 @@ public static class GamePayloadValidator
                 return false;
             }
 
-            if (thumbnailBytes.Length == 0 || thumbnailBytes.Length > 5 * 1024 * 1024)
+            if (thumbnailBytes.Length == 0 || thumbnailBytes.Length > MaxThumbnailBytes)
             {
-                error = "Thumbnail must be between 1 byte and 5 MB.";
+                error = "Thumbnail must be between 1 byte and 20 MB.";
                 return false;
             }
 

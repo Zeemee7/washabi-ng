@@ -17,6 +17,7 @@
   <ItemGroup>
     <PackageReference Include="PlayniteSDK" Version="6.20.0" ExcludeAssets="runtime" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net462" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Drawing" />
     <Reference Include="System.Net.Http" />
     <ProjectReference Include="..\Washabi.Shared\Washabi.Shared.csproj" />
     <ProjectReference Include="..\Washabi.Plugin.Core\Washabi.Plugin.Core.csproj" />

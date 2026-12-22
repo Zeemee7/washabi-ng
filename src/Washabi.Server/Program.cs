@@ -8,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(kestrel =>
 {
-    kestrel.Limits.MaxRequestBodySize = 9 * 1024 * 1024;
+    kestrel.Limits.MaxRequestBodySize = 36 * 1024 * 1024;
 });
 
 builder.Services.AddSingleton(sp => WashabiOptions.FromConfiguration(sp.GetRequiredService<IConfiguration>()));
