@@ -59,7 +59,7 @@ jobs:
         run: npx playwright test
 
   docker:
-    name: Docker image build
+    name: Docker image build and smoke test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -67,6 +67,30 @@ jobs:
       - uses: docker/build-push-action@v7
         with:
           context: .
+          load: true
           push: false
           build-args: VERSION=dev
           tags: washabi:ci
+      - name: Smoke test container
+        run: |
+          set -euo pipefail
+          docker run -d --name washabi-smoke \
+            -e WASHABI_API_KEY=smoke-test \
+            -p 18080:8080 \
+            washabi:ci
+          trap 'docker rm -f washabi-smoke >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18080/health >/dev/null; then
+              echo "Washabi container is healthy"
+              exit 0
+            fi
+            if ! docker ps --format '{{.Names}}' | grep -qx washabi-smoke; then
+              echo "Container exited before becoming healthy" >&2
+              docker logs washabi-smoke || true
+              exit 1
+            fi
+            sleep 2
+          done
+          echo "Timed out waiting for Washabi health endpoint" >&2
+          docker logs washabi-smoke || true
+          exit 1

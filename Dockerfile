@@ -7,7 +7,10 @@ RUN npm ci --no-audit --no-fund
 COPY src/Washabi.Web ./
 RUN npm run build
 
-FROM mcr.microsoft.com/dotnet/sdk:11.0 AS server-build
+# Keep both images in sync with TargetFramework (net10.0). The runtime image
+# must contain the matching .NET major version: the app does not roll forward
+# across major versions by default.
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS server-build
 WORKDIR /src
 COPY Directory.Build.props ./
 COPY src/Washabi.Shared/Washabi.Shared.csproj src/Washabi.Shared/
@@ -18,7 +21,7 @@ COPY src/Washabi.Server src/Washabi.Server/
 COPY --from=web-build /src/Washabi.Server/wwwroot src/Washabi.Server/wwwroot/
 RUN dotnet publish src/Washabi.Server/Washabi.Server.csproj -c Release -o /app/publish --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="Washabi" \
       org.opencontainers.image.version="${VERSION}" \
