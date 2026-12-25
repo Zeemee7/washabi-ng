@@ -10,7 +10,7 @@ RUN npm run build
 # Keep both images in sync with TargetFramework (net10.0). The runtime image
 # must contain the matching .NET major version: the app does not roll forward
 # across major versions by default.
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS server-build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS server-build
 WORKDIR /src
 COPY Directory.Build.props ./
 COPY src/Washabi.Shared/Washabi.Shared.csproj src/Washabi.Shared/
