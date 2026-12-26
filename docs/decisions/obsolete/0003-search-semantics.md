@@ -1,5 +1,7 @@
 # 0003 — Title search semantics
 
+> **Obsolete:** Superseded by [0012 — Compact substring title search](../0012-compact-substring-search.md). Requirements now specify matching on concatenated letters and digits anywhere in the title, and removing stop words only from the search term.
+
 ## Context
 
 Requirements define case-insensitive search that only considers letters and digits. Without quotes, articles and coordinating conjunctions are removed from the search term, and the example `command and CONQUER` must match `Command & Conquer`. Quoted terms keep their words.

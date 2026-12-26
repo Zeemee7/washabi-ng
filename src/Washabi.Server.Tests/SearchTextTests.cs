@@ -6,17 +6,20 @@ namespace Washabi.Server.Tests;
 public sealed class SearchTextTests
 {
     [Theory]
-    [InlineData("Command and CONQUER", "Command & Conquer", true)]
-    [InlineData("command and conquer", "Command and Conquer", true)]
+    [InlineData("command and CONQUER", "Command & Conquer", true)]
+    [InlineData("command and conquer", "Command and Conquer", false)]
     [InlineData("the witcher", "The Witcher", true)]
     [InlineData("witcher", "The Witcher", true)]
+    [InlineData("witch", "The Witcher", true)]
+    [InlineData("witch", "Caravan SandWitch", true)]
     [InlineData("half life 2", "Half-Life 2", true)]
+    [InlineData("quer", "Command & Conquer", true)]
     [InlineData("doo", "Doom Eternal", true)]
     [InlineData("DUNE", "Dune 2", true)]
     [InlineData("dune", "Doom", false)]
     [InlineData("or", "Command & Conquer", true)]
     [InlineData("", "Anything", true)]
-    public void UnquotedSearch_CaseInsensitive_IgnoresPunctuationAndStopWords(string term, string title, bool expected)
+    public void UnquotedSearch_MatchesConcatenatedSubstring_IgnoringStopWordsInQuery(string term, string title, bool expected)
     {
         Assert.Equal(expected, SearchText.Matches(title, term));
     }
@@ -24,12 +27,12 @@ public sealed class SearchTextTests
     [Theory]
     [InlineData("\"the witcher\"", "The Witcher", true)]
     [InlineData("\"the\"", "The Witcher", true)]
-    [InlineData("\"the\"", "Brothers", false)]
+    [InlineData("\"the\"", "Brothers", true)]
+    [InlineData("\"the\"", "Command & Conquer", false)]
     [InlineData("\"command & conquer\"", "Command & Conquer", true)]
     [InlineData("\"command and conquer\"", "Command & Conquer", false)]
     [InlineData("\"HALF-LIFE 2\"", "Half-Life 2", true)]
-    [InlineData("\"the\"", "Command & Conquer", false)]
-    public void QuotedSearch_PreservesStopWordsAndMatchesPhrase(string term, string title, bool expected)
+    public void QuotedSearch_MatchesConcatenatedSubstring_KeepingStopWords(string term, string title, bool expected)
     {
         Assert.Equal(expected, SearchText.Matches(title, term));
     }

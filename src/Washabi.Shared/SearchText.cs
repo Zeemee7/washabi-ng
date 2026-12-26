@@ -5,8 +5,10 @@ using System.Text;
 namespace Washabi.Shared
 {
     /// <summary>
-    /// Normalizes titles and search terms. Only letters and digits are significant.
-    /// Unquoted searches ignore articles and coordinating conjunctions; quoted searches keep them.
+    /// Normalizes titles and search terms. Only letters and digits are significant and are
+    /// concatenated into a lowercase sequence. Unquoted searches ignore articles and coordinating
+    /// conjunctions in the search term; quoted searches keep them. A query matches when its
+    /// concatenated sequence occurs anywhere in the title's concatenated sequence.
     /// </summary>
     public static class SearchText
     {
@@ -74,6 +76,11 @@ namespace Washabi.Shared
             return tokens;
         }
 
+        public static string Normalize(string text)
+        {
+            return string.Concat(Tokenize(text));
+        }
+
         public static bool Matches(string title, string searchTerm)
         {
             if (string.IsNullOrWhiteSpace(searchTerm))
@@ -81,44 +88,15 @@ namespace Washabi.Shared
                 return true;
             }
 
-            var queryTokens = ParseQuery(searchTerm, out var quoted);
+            var queryTokens = ParseQuery(searchTerm, out _);
             if (queryTokens.Count == 0)
             {
                 return true;
             }
 
-            var titleTokens = Tokenize(title);
-            if (!quoted)
-            {
-                titleTokens.RemoveAll(IsStopWord);
-            }
-
-            if (queryTokens.Count > titleTokens.Count)
-            {
-                return false;
-            }
-
-            for (var start = 0; start <= titleTokens.Count - queryTokens.Count; start++)
-            {
-                var matches = true;
-                for (var offset = 0; offset < queryTokens.Count; offset++)
-                {
-                    var titleToken = titleTokens[start + offset];
-                    var queryToken = queryTokens[offset];
-                    if (!titleToken.StartsWith(queryToken, StringComparison.Ordinal))
-                    {
-                        matches = false;
-                        break;
-                    }
-                }
-
-                if (matches)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            var query = string.Concat(queryTokens);
+            var normalizedTitle = Normalize(title);
+            return normalizedTitle.IndexOf(query, StringComparison.Ordinal) >= 0;
         }
 
         private static bool IsStopWord(string token)

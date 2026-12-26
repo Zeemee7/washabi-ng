@@ -9,7 +9,7 @@
 ## Game Library
 - The game library has a very modern web app UI with a consistent, thought-through design language. It uses a dark scheme (of course!) with bold, neon-like highlight colors.
 - The game library should be able to handle up to 5000 games smoothly.
-- The user can use a text search to show only the games with a matching title. The search is case-insensitive and only considers letters and digits. If the search term is not wrapped in `"` quotes, articles like "a" or "the" and coordinating conjunctions like "and" or "or" are removed from the search term". For example, a search for "command and CONQUER" (without quotes)  matches "Command & Conquer".
+- The user can use a text search to show only the games with a matching title. Matching is case-insensitive and only considers letters and digits: spaces and punctuation are ignored in both the title and the search term, and the remaining characters are concatenated. The search term matches if its concatenated character sequence occurs anywhere in the title's concatenated character sequence (not just at the start of a word). If the search term is not wrapped in `"` quotes, articles like "a" or "the" and coordinating conjunctions like "and" or "or" are removed from the search term before matching; quoted search terms keep them. Query words must appear in the same order and next to each other as in the title. Examples: "command and CONQUER" (unquoted) matches "Command & Conquer"; "witch" matches both "Caravan SandWitch" and "The Witcher"; "half life 2" matches "Half-Life 2"; `"the witcher"` matches "The Witcher"; `"command and conquer"` (quoted) does not match "Command & Conquer".
 - Each game consists of the following metadata:
   - Title
   - Description

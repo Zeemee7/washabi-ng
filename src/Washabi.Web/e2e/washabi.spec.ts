@@ -119,11 +119,23 @@ test('synchronized games replace examples; search, detail view and HTML sanitiza
       sources: ['Steam'],
       completionStatus: 'Played',
       categories: ['Test']
+    },
+    {
+      id: makeGameId(7),
+      title: 'Caravan SandWitch',
+      description: '<p>Explore with a van.</p>',
+      releaseYear: 2024,
+      criticScore: 78,
+      communityScore: 82,
+      dateAdded: '2025-09-01T12:00:00.0000000Z',
+      sources: ['Steam'],
+      completionStatus: 'Plan to Play',
+      categories: ['Adventure']
     }
   ]);
 
   await page.goto('/');
-  await expect(page.locator('.game-card')).toHaveCount(6);
+  await expect(page.locator('.game-card')).toHaveCount(7);
   await expect(page.getByRole('status')).toHaveCount(0);
 
   const search = page.getByLabel('Search games');
@@ -137,8 +149,14 @@ test('synchronized games replace examples; search, detail view and HTML sanitiza
   await search.fill('the witcher');
   await expect(page.locator('.game-card .card-title')).toHaveText(['The Witcher 3']);
 
+  await search.fill('witch');
+  await expect(page.locator('.game-card .card-title')).toHaveText(['The Witcher 3', 'Caravan SandWitch']);
+
+  await search.fill('"command and conquer"');
+  await expect(page.locator('.game-card')).toHaveCount(0);
+
   await search.fill('');
-  await expect(page.locator('.game-card')).toHaveCount(6);
+  await expect(page.locator('.game-card')).toHaveCount(7);
 
   await page.locator('.game-card[data-game-id="10000000-0000-0000-0000-000000000001"]').click();
   const dialog = page.getByRole('dialog');
