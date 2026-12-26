@@ -9,6 +9,7 @@ public sealed class GameRecord
     public required string Description { get; init; }
     public int? ReleaseYear { get; init; }
     public int? CriticScore { get; init; }
+    public int? CommunityScore { get; init; }
     public string? DateAdded { get; init; }
     public string? CompletionStatus { get; init; }
     public string? ThumbnailVersion { get; init; }
@@ -26,6 +27,7 @@ public sealed class GameRecord
             Description = Description,
             ReleaseYear = ReleaseYear,
             CriticScore = CriticScore,
+            CommunityScore = CommunityScore,
             DateAdded = DateAdded,
             CompletionStatus = CompletionStatus,
             ThumbnailVersion = ThumbnailVersion,

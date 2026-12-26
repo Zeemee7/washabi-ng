@@ -38,6 +38,7 @@ public sealed class GameStore
                 description TEXT NOT NULL,
                 release_year INTEGER NULL,
                 critic_score INTEGER NULL,
+                community_score INTEGER NULL,
                 date_added TEXT NOT NULL,
                 completion_status TEXT NULL,
                 thumbnail_version TEXT NULL,
@@ -62,6 +63,28 @@ public sealed class GameStore
             );
             """;
         command.ExecuteNonQuery();
+
+        EnsureColumn(connection, "games", "community_score", "INTEGER NULL");
+    }
+
+    private static void EnsureColumn(SqliteConnection connection, string table, string column, string definition)
+    {
+        using (var inspect = connection.CreateCommand())
+        {
+            inspect.CommandText = $"PRAGMA table_info({table});";
+            using var reader = inspect.ExecuteReader();
+            while (reader.Read())
+            {
+                if (string.Equals(reader.GetString(1), column, StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+            }
+        }
+
+        using var alter = connection.CreateCommand();
+        alter.CommandText = $"ALTER TABLE {table} ADD COLUMN {column} {definition};";
+        alter.ExecuteNonQuery();
     }
 
     private SqliteConnection OpenConnection()
@@ -106,12 +129,12 @@ public sealed class GameStore
         {
             command.CommandText = onlyId == null
                 ? """
-                  SELECT id, title, description, release_year, critic_score, date_added,
+                  SELECT id, title, description, release_year, critic_score, community_score, date_added,
                          completion_status, thumbnail_version, thumbnail_content_type
                   FROM games ORDER BY id;
                   """
                 : """
-                  SELECT id, title, description, release_year, critic_score, date_added,
+                  SELECT id, title, description, release_year, critic_score, community_score, date_added,
                          completion_status, thumbnail_version, thumbnail_content_type
                   FROM games WHERE id = $id;
                   """;
@@ -131,10 +154,11 @@ public sealed class GameStore
                     Description = reader.GetString(2),
                     ReleaseYear = reader.IsDBNull(3) ? null : reader.GetInt32(3),
                     CriticScore = reader.IsDBNull(4) ? null : reader.GetInt32(4),
-                    DateAdded = reader.IsDBNull(5) ? null : reader.GetString(5),
-                    CompletionStatus = reader.IsDBNull(6) ? null : reader.GetString(6),
-                    ThumbnailVersion = reader.IsDBNull(7) ? null : reader.GetString(7),
-                    ThumbnailContentType = reader.IsDBNull(8) ? null : reader.GetString(8)
+                    CommunityScore = reader.IsDBNull(5) ? null : reader.GetInt32(5),
+                    DateAdded = reader.IsDBNull(6) ? null : reader.GetString(6),
+                    CompletionStatus = reader.IsDBNull(7) ? null : reader.GetString(7),
+                    ThumbnailVersion = reader.IsDBNull(8) ? null : reader.GetString(8),
+                    ThumbnailContentType = reader.IsDBNull(9) ? null : reader.GetString(9)
                 };
                 games.Add(game);
                 byId[id] = game;
@@ -210,6 +234,7 @@ public sealed class GameStore
                 Description = game.Description,
                 ReleaseYear = game.ReleaseYear,
                 CriticScore = game.CriticScore,
+                CommunityScore = game.CommunityScore,
                 DateAdded = game.DateAdded,
                 CompletionStatus = game.CompletionStatus,
                 ThumbnailVersion = game.ThumbnailVersion,
@@ -271,15 +296,16 @@ public sealed class GameStore
                     command.Transaction = transaction;
                     command.CommandText = """
                         INSERT INTO games (
-                            id, title, description, release_year, critic_score, date_added,
+                            id, title, description, release_year, critic_score, community_score, date_added,
                             completion_status, thumbnail_version, thumbnail_content_type)
-                        VALUES ($id, $title, $description, $releaseYear, $criticScore, $dateAdded,
+                        VALUES ($id, $title, $description, $releaseYear, $criticScore, $communityScore, $dateAdded,
                             $completionStatus, $thumbnailVersion, $thumbnailContentType)
                         ON CONFLICT(id) DO UPDATE SET
                             title = excluded.title,
                             description = excluded.description,
                             release_year = excluded.release_year,
                             critic_score = excluded.critic_score,
+                            community_score = excluded.community_score,
                             date_added = excluded.date_added,
                             completion_status = excluded.completion_status,
                             thumbnail_version = excluded.thumbnail_version,
@@ -290,6 +316,7 @@ public sealed class GameStore
                     command.Parameters.AddWithValue("$description", normalized.Description);
                     command.Parameters.AddWithValue("$releaseYear", (object?)normalized.ReleaseYear ?? DBNull.Value);
                     command.Parameters.AddWithValue("$criticScore", (object?)normalized.CriticScore ?? DBNull.Value);
+                    command.Parameters.AddWithValue("$communityScore", (object?)normalized.CommunityScore ?? DBNull.Value);
                     command.Parameters.AddWithValue("$dateAdded", normalized.DateAdded ?? string.Empty);
                     command.Parameters.AddWithValue("$completionStatus", (object?)normalized.CompletionStatus ?? DBNull.Value);
                     command.Parameters.AddWithValue("$thumbnailVersion", (object?)normalized.ThumbnailVersion ?? DBNull.Value);
@@ -385,6 +412,7 @@ public sealed class GameStore
                 Description = normalized.Description,
                 ReleaseYear = normalized.ReleaseYear,
                 CriticScore = normalized.CriticScore,
+                CommunityScore = normalized.CommunityScore,
                 DateAdded = normalized.DateAdded,
                 CompletionStatus = normalized.CompletionStatus,
                 ThumbnailVersion = normalized.ThumbnailVersion,

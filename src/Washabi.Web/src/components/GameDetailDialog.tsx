@@ -79,6 +79,10 @@ export function GameDetailDialog({ game, onClose }: GameDetailDialogProps) {
                 <dd>{formatScore(game.criticScore)}</dd>
               </div>
               <div>
+                <dt>Community score</dt>
+                <dd>{formatScore(game.communityScore)}</dd>
+              </div>
+              <div>
                 <dt>Date added</dt>
                 <dd>{formatDateAdded(game.dateAdded)}</dd>
               </div>

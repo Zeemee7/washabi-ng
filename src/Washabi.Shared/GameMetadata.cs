@@ -22,6 +22,7 @@ namespace Washabi.Shared
                 Description = source.Description ?? string.Empty,
                 ReleaseYear = source.ReleaseYear,
                 CriticScore = source.CriticScore,
+                CommunityScore = source.CommunityScore,
                 DateAdded = NormalizeDate(source.DateAdded),
                 CompletionStatus = string.IsNullOrWhiteSpace(source.CompletionStatus)
                     ? null
@@ -104,6 +105,7 @@ namespace Washabi.Shared
             Append(builder, "releaseYear", normalized.ReleaseYear?.ToString(CultureInfo.InvariantCulture));
             AppendList(builder, "sources", normalized.SourceLibraries);
             Append(builder, "criticScore", normalized.CriticScore?.ToString(CultureInfo.InvariantCulture));
+            Append(builder, "communityScore", normalized.CommunityScore?.ToString(CultureInfo.InvariantCulture));
             Append(builder, "dateAdded", normalized.DateAdded);
             Append(builder, "completionStatus", normalized.CompletionStatus);
             AppendList(builder, "categories", normalized.Categories);

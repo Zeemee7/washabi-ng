@@ -1,7 +1,7 @@
 import { request, type APIRequestContext } from '@playwright/test';
 
 export const API_KEY = 'e2e-api-key';
-export const PROTOCOL = '1';
+export const PROTOCOL = '2';
 
 export interface SeedGame {
   id: string;
@@ -9,6 +9,7 @@ export interface SeedGame {
   description?: string;
   releaseYear?: number | null;
   criticScore?: number | null;
+  communityScore?: number | null;
   dateAdded?: string;
   sources?: string[];
   completionStatus?: string | null;
@@ -55,6 +56,7 @@ export async function seedGames(games: SeedGame[]): Promise<void> {
         releaseYear: game.releaseYear === undefined ? 2000 : game.releaseYear,
         sourceLibraries: game.sources ?? ['Steam'],
         criticScore: game.criticScore === undefined ? 80 : game.criticScore,
+        communityScore: game.communityScore === undefined ? 80 : game.communityScore,
         dateAdded: game.dateAdded ?? '2026-01-01T12:00:00.0000000Z',
         storeLinks: game.links ?? [{ name: 'Steam', url: 'https://store.steampowered.com/app/1/' }],
         completionStatus: game.completionStatus === undefined ? 'Played' : game.completionStatus,

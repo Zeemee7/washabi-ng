@@ -70,6 +70,12 @@ public static class GamePayloadValidator
             return false;
         }
 
+        if (request.CommunityScore is < 0 or > 100)
+        {
+            error = "communityScore must be between 0 and 100.";
+            return false;
+        }
+
         if (!ValidateStringList(request.SourceLibraries, "sourceLibraries", out var sourcesError))
         {
             error = sourcesError;

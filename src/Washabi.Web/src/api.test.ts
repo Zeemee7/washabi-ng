@@ -22,6 +22,8 @@ describe('api helpers', () => {
         statuses: ['Played'],
         yearFrom: '1990',
         scoreTo: '95',
+        communityScoreFrom: '85',
+        communityScoreTo: '98',
         addedFrom: '2026-01-01'
       }
     });
@@ -36,6 +38,8 @@ describe('api helpers', () => {
     expect(params.has('link')).toBe(false);
     expect(params.get('yearFrom')).toBe('1990');
     expect(params.get('scoreTo')).toBe('95');
+    expect(params.get('communityScoreFrom')).toBe('85');
+    expect(params.get('communityScoreTo')).toBe('98');
     expect(params.get('addedFrom')).toBe('2026-01-01');
     expect(params.has('yearTo')).toBe(false);
   });
@@ -54,14 +58,16 @@ describe('api helpers', () => {
         ...EMPTY_FILTERS,
         sources: ['Steam', 'GOG'],
         yearFrom: '1990',
+        communityScoreTo: '95',
         addedTo: '2026-01-01'
       })
-    ).toBe(4);
+    ).toBe(5);
 
     expect(defaultOrderForSort('title')).toBe('asc');
     expect(defaultOrderForSort('dateAdded')).toBe('desc');
     expect(defaultOrderForSort('releaseYear')).toBe('desc');
     expect(defaultOrderForSort('criticScore')).toBe('desc');
+    expect(defaultOrderForSort('communityScore')).toBe('desc');
     expect(formatDateAdded('2026-03-01T12:00:00.0000000Z')).toBe('2026-03-01');
     expect(formatDateAdded(null)).toBe('—');
   });

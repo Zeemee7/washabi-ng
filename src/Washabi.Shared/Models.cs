@@ -41,6 +41,9 @@ namespace Washabi.Shared
         [DataMember(Name = "criticScore")]
         public int? CriticScore { get; set; }
 
+        [DataMember(Name = "communityScore")]
+        public int? CommunityScore { get; set; }
+
         [DataMember(Name = "dateAdded")]
         public string DateAdded { get; set; }
 

@@ -48,6 +48,7 @@ public sealed class HttpWashabiSyncApiTests
             ReleaseYear = 1995,
             SourceLibraries = ["Steam", "GOG"],
             CriticScore = 90,
+            CommunityScore = 87,
             DateAdded = "2026-03-01T12:00:00.0000000Z",
             StoreLinks = [new StoreLinkDto { Name = "GOG", Url = "https://www.gog.com/game/cnc" }],
             CompletionStatus = "Played",
@@ -63,13 +64,15 @@ public sealed class HttpWashabiSyncApiTests
         Assert.Equal("https://games.example.test/base/api/sync/games/00000000-0000-0000-0000-000000000001", handler.LastRequest.RequestUri!.ToString());
         Assert.Equal("Bearer", handler.LastRequest.Headers.Authorization!.Scheme);
         Assert.Equal("secret-key", handler.LastRequest.Headers.Authorization.Parameter);
-        Assert.Equal("1", handler.LastRequest.Headers.GetValues(WashabiProtocol.VersionHeader).Single());
+        Assert.Equal(WashabiProtocol.Version.ToString(), handler.LastRequest.Headers.GetValues(WashabiProtocol.VersionHeader).Single());
 
         using var document = System.Text.Json.JsonDocument.Parse(handler.LastBody!);
         var root = document.RootElement;
         Assert.Equal("Command & Conquer", root.GetProperty("title").GetString());
         Assert.Equal("<p>RTS</p>", root.GetProperty("description").GetString());
         Assert.Equal(1995, root.GetProperty("releaseYear").GetInt32());
+        Assert.Equal(90, root.GetProperty("criticScore").GetInt32());
+        Assert.Equal(87, root.GetProperty("communityScore").GetInt32());
         Assert.Equal("file:cover.png:1:2", root.GetProperty("thumbnailVersion").GetString());
         Assert.Equal("Played", root.GetProperty("completionStatus").GetString());
         Assert.Equal(["Steam", "GOG"], root.GetProperty("sourceLibraries").EnumerateArray().Select(e => e.GetString()!).ToArray());
@@ -83,17 +86,17 @@ public sealed class HttpWashabiSyncApiTests
     {
         var handler = new StubHandler((request, _) =>
             request.RequestUri!.AbsolutePath.EndsWith("/compatibility", StringComparison.Ordinal)
-                ? JsonResponse("{\"protocolVersion\":1,\"serverVersion\":\"20261218.230055.0.0\"}")
-                : JsonResponse("{\"protocolVersion\":1,\"serverVersion\":\"20261218.230055.0.0\",\"games\":[{\"id\":\"abc\",\"hash\":\"deadbeef\"}]}"));
+                ? JsonResponse($"{{\"protocolVersion\":{WashabiProtocol.Version},\"serverVersion\":\"20261218.230055.0.0\"}}")
+                : JsonResponse($"{{\"protocolVersion\":{WashabiProtocol.Version},\"serverVersion\":\"20261218.230055.0.0\",\"games\":[{{\"id\":\"abc\",\"hash\":\"deadbeef\"}}]}}"));
         using var httpClient = new HttpClient(handler);
         using var api = new HttpWashabiSyncApi("https://games.example.test", "key", httpClient);
 
         var compatibility = await api.CheckCompatibilityAsync(CancellationToken.None);
-        Assert.Equal(1, compatibility.ProtocolVersion);
+        Assert.Equal(WashabiProtocol.Version, compatibility.ProtocolVersion);
         Assert.Equal("20261218.230055.0.0", compatibility.ServerVersion);
 
         var manifest = await api.GetManifestAsync(CancellationToken.None);
-        Assert.Equal(1, manifest.ProtocolVersion);
+        Assert.Equal(WashabiProtocol.Version, manifest.ProtocolVersion);
         Assert.Single(manifest.Games);
         Assert.Equal("abc", manifest.Games[0].Id);
         Assert.Equal("deadbeef", manifest.Games[0].Hash);
@@ -108,15 +111,15 @@ public sealed class HttpWashabiSyncApiTests
         }
 
         using (var api = new HttpWashabiSyncApi("https://games.example.test", "key", new HttpClient(new StubHandler((_, _) =>
-                   JsonResponse("{\"error\":\"Incompatible\",\"protocolVersion\":2,\"serverVersion\":\"future\"}", (HttpStatusCode)426)))))
+                   JsonResponse("{\"error\":\"Incompatible\",\"protocolVersion\":999,\"serverVersion\":\"future\"}", (HttpStatusCode)426)))))
         {
             var exception = await Assert.ThrowsAsync<WashabiIncompatibleException>(() => api.GetManifestAsync(CancellationToken.None));
-            Assert.Equal(2, exception.ServerProtocolVersion);
+            Assert.Equal(999, exception.ServerProtocolVersion);
             Assert.Equal("future", exception.ServerVersion);
         }
 
         using (var api = new HttpWashabiSyncApi("https://games.example.test", "key", new HttpClient(new StubHandler((_, _) =>
-                   JsonResponse("{\"protocolVersion\":2,\"serverVersion\":\"future\"}")))))
+                   JsonResponse("{\"protocolVersion\":999,\"serverVersion\":\"future\"}")))))
         {
             await Assert.ThrowsAsync<WashabiIncompatibleException>(() => api.CheckCompatibilityAsync(CancellationToken.None));
         }

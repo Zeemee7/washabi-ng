@@ -34,6 +34,8 @@ public sealed class ServerApiTests
             Assert.True(item.TryGetProperty("thumbnailUrl", out _));
             Assert.True(item.TryGetProperty("releaseYear", out _));
             Assert.True(item.TryGetProperty("criticScore", out _));
+            Assert.True(item.TryGetProperty("communityScore", out _));
+            Assert.True(item.TryGetProperty("completionStatus", out _));
             Assert.True(item.TryGetProperty("sourceLibraries", out _));
         }
 
@@ -44,6 +46,7 @@ public sealed class ServerApiTests
         Assert.True(detail.GetProperty("storeLinks").GetArrayLength() > 0);
         Assert.True(detail.GetProperty("categories").GetArrayLength() > 0);
         Assert.Equal("Played", detail.GetProperty("completionStatus").GetString());
+        Assert.Equal(92, detail.GetProperty("communityScore").GetInt32());
 
         var thumbnail = await client.GetAsync("/api/games/example-doom/thumbnail");
         Assert.Equal(HttpStatusCode.OK, thumbnail.StatusCode);
@@ -101,7 +104,7 @@ public sealed class ServerApiTests
             var response = await noProtocol.GetAsync("/api/sync/manifest");
             Assert.Equal((HttpStatusCode)426, response.StatusCode);
             var body = await response.Content.ReadAsStringAsync();
-            Assert.Contains("\"protocolVersion\":1", body);
+            Assert.Contains($"\"protocolVersion\":{WashabiProtocol.Version}", body);
         }
 
         using (var wrongProtocol = SyncTestHelpers.CreateAuthorizedClient(factory, protocolVersion: 999))
@@ -138,6 +141,7 @@ public sealed class ServerApiTests
             criticScore: 90,
             dateAdded: "2026-03-01T12:00:00Z",
             sources: ["Steam", "GOG"],
+            communityScore: 91,
             categories: ["Strategy", "RTS"],
             links:
             [
@@ -164,9 +168,12 @@ public sealed class ServerApiTests
         Assert.False(item.GetProperty("isExample").GetBoolean());
         Assert.Equal(1995, item.GetProperty("releaseYear").GetInt32());
         Assert.Equal(90, item.GetProperty("criticScore").GetInt32());
+        Assert.Equal(91, item.GetProperty("communityScore").GetInt32());
+        Assert.Equal("Played", item.GetProperty("completionStatus").GetString());
 
         var detail = await client.GetFromJsonAsync<JsonElement>($"/api/games/{id1}");
         Assert.Equal("<p>A great game.</p>", detail.GetProperty("description").GetString());
+        Assert.Equal(91, detail.GetProperty("communityScore").GetInt32());
         Assert.Equal("Played", detail.GetProperty("completionStatus").GetString());
         Assert.Equal(["GOG", "Steam"], detail.GetProperty("sourceLibraries").EnumerateArray().Select(e => e.GetString()!).ToArray());
         Assert.Equal(["RTS", "Strategy"], detail.GetProperty("categories").EnumerateArray().Select(e => e.GetString()!).ToArray());
@@ -229,13 +236,13 @@ public sealed class ServerApiTests
         {
             [Guid.NewGuid().ToString("D")] = SyncTestHelpers.CreateGame(
                 "Command & Conquer", 1995, 90, "2026-03-01T12:00:00Z", ["Steam", "GOG"], "Played", ["Strategy"],
-                [new StoreLinkDto { Name = "GOG", Url = "https://www.gog.com/game/cnc" }]),
+                [new StoreLinkDto { Name = "GOG", Url = "https://www.gog.com/game/cnc" }], communityScore: 91),
             [Guid.NewGuid().ToString("D")] = SyncTestHelpers.CreateGame(
                 "The Witcher 3", 2015, 93, "2026-02-01T12:00:00Z", ["GOG"], "Beaten", ["RPG"],
-                [new StoreLinkDto { Name = "GOG", Url = "https://www.gog.com/game/witcher3" }]),
+                [new StoreLinkDto { Name = "GOG", Url = "https://www.gog.com/game/witcher3" }], communityScore: 96),
             [Guid.NewGuid().ToString("D")] = SyncTestHelpers.CreateGame(
                 "Doom", 1993, 87, "2026-01-01T12:00:00Z", ["Steam"], "Playing", ["Action"],
-                [new StoreLinkDto { Name = "Steam", Url = "https://store.steampowered.com/app/2280/" }])
+                [new StoreLinkDto { Name = "Steam", Url = "https://store.steampowered.com/app/2280/" }], communityScore: 90)
         };
         foreach (var pair in games)
         {
@@ -260,6 +267,10 @@ public sealed class ServerApiTests
         Assert.Equal(["Command & Conquer", "Doom", "The Witcher 3"],
             sorted.GetProperty("items").EnumerateArray().Select(e => e.GetProperty("title").GetString()!).ToArray());
 
+        var sortedByCommunity = await client.GetFromJsonAsync<JsonElement>("/api/games?sort=communityScore&order=desc");
+        Assert.Equal(["The Witcher 3", "Command & Conquer", "Doom"],
+            sortedByCommunity.GetProperty("items").EnumerateArray().Select(e => e.GetProperty("title").GetString()!).ToArray());
+
         var filtered = await client.GetFromJsonAsync<JsonElement>("/api/games?source=GOG&status=Beaten&category=RPG");
         Assert.Equal(1, filtered.GetProperty("total").GetInt32());
         Assert.Equal("The Witcher 3", filtered.GetProperty("items")[0].GetProperty("title").GetString());
@@ -276,8 +287,17 @@ public sealed class ServerApiTests
         Assert.Equal(1, ranged.GetProperty("total").GetInt32());
         Assert.Equal("Command & Conquer", ranged.GetProperty("items")[0].GetProperty("title").GetString());
 
+        var communityFiltered = await client.GetFromJsonAsync<JsonElement>("/api/games?communityScoreFrom=92");
+        Assert.Equal(1, communityFiltered.GetProperty("total").GetInt32());
+        Assert.Equal("The Witcher 3", communityFiltered.GetProperty("items")[0].GetProperty("title").GetString());
+
+        var facetsWithCommunity = await client.GetFromJsonAsync<JsonElement>("/api/facets");
+        Assert.Equal(90, facetsWithCommunity.GetProperty("communityScoreMin").GetInt32());
+        Assert.Equal(96, facetsWithCommunity.GetProperty("communityScoreMax").GetInt32());
+
         Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/games?sort=bogus")).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/games?addedFrom=nope")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/games?communityScoreFrom=90&communityScoreTo=80")).StatusCode);
     }
 
     [Fact]
@@ -322,6 +342,10 @@ public sealed class ServerApiTests
         var badScore = SyncTestHelpers.CreateGame("Valid", criticScore: 101);
         Assert.Equal(HttpStatusCode.BadRequest,
             (await SyncTestHelpers.UploadAsync(client, validId, badScore)).StatusCode);
+
+        var badCommunityScore = SyncTestHelpers.CreateGame("Valid", communityScore: 101);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await SyncTestHelpers.UploadAsync(client, validId, badCommunityScore)).StatusCode);
 
         var badYear = SyncTestHelpers.CreateGame("Valid", releaseYear: 99);
         Assert.Equal(HttpStatusCode.BadRequest,
@@ -385,9 +409,9 @@ public sealed class ServerApiTests
             using var insertGame = connection.CreateCommand();
             insertGame.Transaction = transaction;
             insertGame.CommandText = """
-                INSERT INTO games (id, title, description, release_year, critic_score, date_added,
+                INSERT INTO games (id, title, description, release_year, critic_score, community_score, date_added,
                                    completion_status, thumbnail_version, thumbnail_content_type)
-                VALUES ($id, $title, '', $year, $score, $date, 'Played', NULL, NULL);
+                VALUES ($id, $title, '', $year, $score, $communityScore, $date, 'Played', NULL, NULL);
                 """;
             var pId = insertGame.CreateParameter();
             pId.ParameterName = "$id";
@@ -401,6 +425,9 @@ public sealed class ServerApiTests
             var pScore = insertGame.CreateParameter();
             pScore.ParameterName = "$score";
             insertGame.Parameters.Add(pScore);
+            var pCommunityScore = insertGame.CreateParameter();
+            pCommunityScore.ParameterName = "$communityScore";
+            insertGame.Parameters.Add(pCommunityScore);
             var pDate = insertGame.CreateParameter();
             pDate.ParameterName = "$date";
             insertGame.Parameters.Add(pDate);
@@ -420,6 +447,7 @@ public sealed class ServerApiTests
                 pTitle.Value = index % 50 == 0 ? $"Command & Conquer {index}" : $"Library Game {index}";
                 pYear.Value = 1990 + index % 35;
                 pScore.Value = index % 101;
+                pCommunityScore.Value = (index * 7) % 101;
                 pDate.Value = baseDate.AddMinutes(index).ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'");
                 insertGame.ExecuteNonQuery();
                 sId.Value = id;
@@ -442,5 +470,44 @@ public sealed class ServerApiTests
         stopwatch.Stop();
         Assert.Equal(100, search.GetProperty("total").GetInt32());
         Assert.True(stopwatch.ElapsedMilliseconds < 2000, $"Search took {stopwatch.ElapsedMilliseconds} ms");
+    }
+
+    [Fact]
+    public async Task ExistingDatabaseWithoutCommunityScore_IsMigratedInPlace()
+    {
+        using var factory = new WashabiServerFactory();
+        Directory.CreateDirectory(factory.DataDir);
+        var connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = Path.Combine(factory.DataDir, "washabi.db")
+        }.ToString();
+        using (var connection = new SqliteConnection(connectionString))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = """
+                CREATE TABLE games (
+                    id TEXT PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    description TEXT NOT NULL,
+                    release_year INTEGER NULL,
+                    critic_score INTEGER NULL,
+                    date_added TEXT NOT NULL,
+                    completion_status TEXT NULL,
+                    thumbnail_version TEXT NULL,
+                    thumbnail_content_type TEXT NULL
+                );
+                INSERT INTO games (id, title, description, release_year, critic_score, date_added)
+                VALUES ('20000000-0000-0000-0000-000000000001', 'Legacy Game', '', 1995, 88, '2026-01-01T00:00:00.0000000Z');
+                """;
+            command.ExecuteNonQuery();
+        }
+
+        using var client = factory.CreateClient();
+        var list = await client.GetFromJsonAsync<JsonElement>("/api/games");
+        Assert.Equal(1, list.GetProperty("total").GetInt32());
+        var item = list.GetProperty("items")[0];
+        Assert.Equal("Legacy Game", item.GetProperty("title").GetString());
+        Assert.Equal(JsonValueKind.Null, item.GetProperty("communityScore").ValueKind);
     }
 }

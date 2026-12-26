@@ -38,10 +38,22 @@ export function GameCard({ game, onOpen }: GameCardProps) {
         <span className="card-title">{game.title}</span>
         <span className="card-meta">
           <span className="card-year">{formatYear(game.releaseYear)}</span>
-          <span className="score-badge" title="Critic score">
-            ★ {formatScore(game.criticScore)}
+          <span className="score-group">
+            <span className="score-badge critic" title="Critic score">
+              ★ {formatScore(game.criticScore)}
+            </span>
+            <span className="score-badge community" title="Community score">
+              ◉ {formatScore(game.communityScore)}
+            </span>
           </span>
         </span>
+        {game.completionStatus && (
+          <span className="card-status">
+            <span className="status-pill" title="Completion status">
+              {game.completionStatus}
+            </span>
+          </span>
+        )}
         {game.sourceLibraries.length > 0 && (
           <span className="card-sources">
             {game.sourceLibraries.map((source) => (

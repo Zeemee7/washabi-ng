@@ -14,7 +14,8 @@ const sortLabels: Record<SortField, string> = {
   dateAdded: 'Date added',
   title: 'Title',
   releaseYear: 'Release year',
-  criticScore: 'Critic score'
+  criticScore: 'Critic score',
+  communityScore: 'Community score'
 };
 
 export function Header({

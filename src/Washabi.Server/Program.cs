@@ -200,6 +200,7 @@ app.MapPut("/api/sync/games/{id}", async (string id, HttpContext context, Washab
         ReleaseYear = request.ReleaseYear,
         SourceLibraries = request.SourceLibraries,
         CriticScore = request.CriticScore,
+        CommunityScore = request.CommunityScore,
         DateAdded = request.DateAdded,
         StoreLinks = request.StoreLinks,
         CompletionStatus = request.CompletionStatus,

@@ -17,6 +17,8 @@ public sealed class GameQuery
     public int? YearTo { get; init; }
     public int? ScoreFrom { get; init; }
     public int? ScoreTo { get; init; }
+    public int? CommunityScoreFrom { get; init; }
+    public int? CommunityScoreTo { get; init; }
     public DateTimeOffset? AddedFrom { get; init; }
     public DateTimeOffset? AddedToExclusive { get; init; }
 
@@ -30,13 +32,14 @@ public sealed class GameQuery
             "title" => "title",
             "releaseyear" => "releaseYear",
             "criticscore" => "criticScore",
+            "communityscore" => "communityScore",
             "dateadded" => "dateAdded",
             _ => string.Empty
         };
         if (sort.Length == 0)
         {
             query = new GameQuery();
-            error = "Invalid sort. Allowed values: title, releaseYear, criticScore, dateAdded.";
+            error = "Invalid sort. Allowed values: title, releaseYear, criticScore, communityScore, dateAdded.";
             return false;
         }
 
@@ -64,7 +67,10 @@ public sealed class GameQuery
             !TryParseOptionalInt(values["yearTo"].ToString(), out var yearTo, out var yearToValid) ||
             !TryParseOptionalInt(values["scoreFrom"].ToString(), out var scoreFrom, out var scoreFromValid) ||
             !TryParseOptionalInt(values["scoreTo"].ToString(), out var scoreTo, out var scoreToValid) ||
-            !yearFromValid || !yearToValid || !scoreFromValid || !scoreToValid)
+            !TryParseOptionalInt(values["communityScoreFrom"].ToString(), out var communityScoreFrom, out var communityFromValid) ||
+            !TryParseOptionalInt(values["communityScoreTo"].ToString(), out var communityScoreTo, out var communityToValid) ||
+            !yearFromValid || !yearToValid || !scoreFromValid || !scoreToValid ||
+            !communityFromValid || !communityToValid)
         {
             query = new GameQuery();
             error = "Invalid numeric range filter.";
@@ -72,7 +78,8 @@ public sealed class GameQuery
         }
 
         if ((yearFrom.HasValue && yearTo.HasValue && yearFrom > yearTo) ||
-            (scoreFrom.HasValue && scoreTo.HasValue && scoreFrom > scoreTo))
+            (scoreFrom.HasValue && scoreTo.HasValue && scoreFrom > scoreTo) ||
+            (communityScoreFrom.HasValue && communityScoreTo.HasValue && communityScoreFrom > communityScoreTo))
         {
             query = new GameQuery();
             error = "Range filter start must not be greater than range filter end.";
@@ -103,6 +110,8 @@ public sealed class GameQuery
             YearTo = yearTo,
             ScoreFrom = scoreFrom,
             ScoreTo = scoreTo,
+            CommunityScoreFrom = communityScoreFrom,
+            CommunityScoreTo = communityScoreTo,
             AddedFrom = addedFrom,
             AddedToExclusive = addedTo?.ToUniversalTime().AddDays(1)
         };

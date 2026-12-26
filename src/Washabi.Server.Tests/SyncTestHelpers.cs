@@ -32,7 +32,8 @@ public static class SyncTestHelpers
         List<StoreLinkDto>? links = null,
         string description = "<p>A great game.</p>",
         bool includeThumbnail = true,
-        string? thumbnailVersion = "file:cover.png:123:456")
+        string? thumbnailVersion = "file:cover.png:123:456",
+        int? communityScore = 85)
     {
         return new GameUpsertRequest
         {
@@ -41,6 +42,7 @@ public static class SyncTestHelpers
             ReleaseYear = releaseYear,
             SourceLibraries = sources ?? ["Steam"],
             CriticScore = criticScore,
+            CommunityScore = communityScore,
             DateAdded = dateAdded,
             StoreLinks = links ??
             [
@@ -64,6 +66,7 @@ public static class SyncTestHelpers
             ReleaseYear = request.ReleaseYear,
             SourceLibraries = request.SourceLibraries,
             CriticScore = request.CriticScore,
+            CommunityScore = request.CommunityScore,
             DateAdded = request.DateAdded,
             StoreLinks = request.StoreLinks,
             CompletionStatus = request.CompletionStatus,

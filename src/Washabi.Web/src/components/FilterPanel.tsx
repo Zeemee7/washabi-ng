@@ -158,6 +158,38 @@ export function FilterPanel({ open, facets, filters, onChange, onClear, onClose 
           </fieldset>
 
           <fieldset className="filter-section">
+            <legend>Community score</legend>
+            <div className="range-row">
+              <label>
+                <span>Min</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={100}
+                  aria-label="Community score min"
+                  placeholder={facets?.communityScoreMin !== null && facets?.communityScoreMin !== undefined ? String(facets.communityScoreMin) : ''}
+                  value={filters.communityScoreFrom}
+                  onChange={(event) => update({ communityScoreFrom: event.target.value })}
+                />
+              </label>
+              <label>
+                <span>Max</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={100}
+                  aria-label="Community score max"
+                  placeholder={facets?.communityScoreMax !== null && facets?.communityScoreMax !== undefined ? String(facets.communityScoreMax) : ''}
+                  value={filters.communityScoreTo}
+                  onChange={(event) => update({ communityScoreTo: event.target.value })}
+                />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset className="filter-section">
             <legend>Date added</legend>
             <div className="range-row">
               <label>

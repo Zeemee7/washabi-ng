@@ -30,6 +30,7 @@ public sealed class LibraryQueryService
             ThumbnailUrl = game.ThumbnailUrl,
             ReleaseYear = game.ReleaseYear,
             CriticScore = game.CriticScore,
+            CommunityScore = game.CommunityScore,
             DateAdded = game.DateAdded,
             SourceLibraries = [.. game.SourceLibraries],
             StoreLinks = game.StoreLinks
@@ -50,6 +51,8 @@ public sealed class LibraryQueryService
             ThumbnailUrl = game.ThumbnailUrl,
             ReleaseYear = game.ReleaseYear,
             CriticScore = game.CriticScore,
+            CommunityScore = game.CommunityScore,
+            CompletionStatus = game.CompletionStatus,
             SourceLibraries = [.. game.SourceLibraries],
             IsExample = game.IsExample
         };
@@ -61,7 +64,8 @@ public sealed class LibraryQueryService
         var categories = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var statuses = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var years = new List<int>();
-        var scores = new List<int>();
+        var criticScores = new List<int>();
+        var communityScores = new List<int>();
         var dates = new List<DateTimeOffset>();
 
         foreach (var game in games)
@@ -94,7 +98,12 @@ public sealed class LibraryQueryService
 
             if (game.CriticScore.HasValue)
             {
-                scores.Add(game.CriticScore.Value);
+                criticScores.Add(game.CriticScore.Value);
+            }
+
+            if (game.CommunityScore.HasValue)
+            {
+                communityScores.Add(game.CommunityScore.Value);
             }
 
             if (TryParseDate(game.DateAdded, out var date))
@@ -110,8 +119,10 @@ public sealed class LibraryQueryService
             Statuses = SortNames(statuses),
             ReleaseYearMin = years.Count == 0 ? null : years.Min(),
             ReleaseYearMax = years.Count == 0 ? null : years.Max(),
-            CriticScoreMin = scores.Count == 0 ? null : scores.Min(),
-            CriticScoreMax = scores.Count == 0 ? null : scores.Max(),
+            CriticScoreMin = criticScores.Count == 0 ? null : criticScores.Min(),
+            CriticScoreMax = criticScores.Count == 0 ? null : criticScores.Max(),
+            CommunityScoreMin = communityScores.Count == 0 ? null : communityScores.Min(),
+            CommunityScoreMax = communityScores.Count == 0 ? null : communityScores.Max(),
             DateAddedMin = dates.Count == 0 ? null : dates.Min().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             DateAddedMax = dates.Count == 0 ? null : dates.Max().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
         };
@@ -185,6 +196,24 @@ public sealed class LibraryQueryService
             }
         }
 
+        if (query.CommunityScoreFrom.HasValue || query.CommunityScoreTo.HasValue)
+        {
+            if (!game.CommunityScore.HasValue)
+            {
+                return false;
+            }
+
+            if (query.CommunityScoreFrom.HasValue && game.CommunityScore < query.CommunityScoreFrom)
+            {
+                return false;
+            }
+
+            if (query.CommunityScoreTo.HasValue && game.CommunityScore > query.CommunityScoreTo)
+            {
+                return false;
+            }
+        }
+
         if (query.AddedFrom.HasValue || query.AddedToExclusive.HasValue)
         {
             if (!TryParseDate(game.DateAdded, out var added))
@@ -236,6 +265,7 @@ public sealed class LibraryQueryService
                 : games.OrderByDescending(game => game.Title, StringComparer.OrdinalIgnoreCase).ThenByDescending(game => game.Id, StringComparer.Ordinal),
             "releaseYear" => SortNullableInt(games, game => game.ReleaseYear, ascending),
             "criticScore" => SortNullableInt(games, game => game.CriticScore, ascending),
+            "communityScore" => SortNullableInt(games, game => game.CommunityScore, ascending),
             _ => SortNullableString(games, game => game.DateAdded, ascending)
         };
     }

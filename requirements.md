@@ -17,13 +17,14 @@
   - Release year
   - Source library (e.g. Epic, Steam, GOG, ...). A game can have multiple source libraries, if it has been bought multiple times.
   - Critic score
+  - Community score
   - Date added
   - Store links (multiple values)
   - Completion status (single value, same possible values as in Playnite)
   - Categories (multiple values, as set in Playnite)
-- In the overview (searchable list of games) games are shown with their title, thumbnail picture, release year, critic score, and source libraries (no description).
-- It is possible to set filters for release year, source library, critic score, date added, completion status, categories.
-- It is possible to sort by title, release year, critic score, and date added. Default is date added, descending (most recent additions show first).
+- In the overview (searchable list of games) games are shown with their title, thumbnail picture, release year, critic score, community score, completion status, and source libraries (no description).
+- It is possible to set filters for release year, source library, critic score, community score, date added, completion status, categories.
+- It is possible to sort by title, release year, critic score, community score, and date added. Default is date added, descending (most recent additions show first).
 - The thumbnail picture maintain more or less the the same ration as the (usual) thumbnail pictures of Playnite. Any additional information for a game is displayed on a semi-transparent overlay at the bottom of the thumbnail picture, so that the ration stays the same.
 - Displayed on a computer screen with a 1920x1080 resolution, around 30 games are visible at once. Displayed on a smartphone, around 4 games are visible at once.
 - Clicking on a game shows all available metadata in a detail view.

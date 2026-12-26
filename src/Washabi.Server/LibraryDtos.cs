@@ -9,6 +9,8 @@ public sealed class GameOverviewDto
     public required string ThumbnailUrl { get; init; }
     public int? ReleaseYear { get; init; }
     public int? CriticScore { get; init; }
+    public int? CommunityScore { get; init; }
+    public string? CompletionStatus { get; init; }
     public required List<string> SourceLibraries { get; init; }
     public bool IsExample { get; init; }
 }
@@ -21,6 +23,7 @@ public sealed class GameDetailDto
     public required string ThumbnailUrl { get; init; }
     public int? ReleaseYear { get; init; }
     public int? CriticScore { get; init; }
+    public int? CommunityScore { get; init; }
     public string? DateAdded { get; init; }
     public required List<string> SourceLibraries { get; init; }
     public required List<StoreLinkDto> StoreLinks { get; init; }
@@ -48,6 +51,8 @@ public sealed class FacetsResponse
     public int? ReleaseYearMax { get; init; }
     public int? CriticScoreMin { get; init; }
     public int? CriticScoreMax { get; init; }
+    public int? CommunityScoreMin { get; init; }
+    public int? CommunityScoreMax { get; init; }
     public string? DateAddedMin { get; init; }
     public string? DateAddedMax { get; init; }
 }

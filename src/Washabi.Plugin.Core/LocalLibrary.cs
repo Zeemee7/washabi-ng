@@ -21,6 +21,7 @@ namespace Washabi.Plugin.Core
         public int? ReleaseYear { get; set; }
         public List<string> SourceLibraries { get; set; } = new List<string>();
         public int? CriticScore { get; set; }
+        public int? CommunityScore { get; set; }
         public DateTimeOffset? DateAdded { get; set; }
         public List<StoreLinkDto> StoreLinks { get; set; } = new List<StoreLinkDto>();
         public string CompletionStatus { get; set; }
@@ -47,6 +48,7 @@ namespace Washabi.Plugin.Core
         public int? ReleaseYear { get; set; }
         public List<string> SourceLibraries { get; set; } = new List<string>();
         public int? CriticScore { get; set; }
+        public int? CommunityScore { get; set; }
         public DateTimeOffset? DateAdded { get; set; }
         public List<StoreLinkDto> StoreLinks { get; set; } = new List<StoreLinkDto>();
         public string CompletionStatus { get; set; }
@@ -103,6 +105,7 @@ namespace Washabi.Plugin.Core
                     ReleaseYear = representative.ReleaseYear,
                     SourceLibraries = sources,
                     CriticScore = representative.CriticScore,
+                    CommunityScore = representative.CommunityScore,
                     DateAdded = representative.DateAdded,
                     StoreLinks = representative.StoreLinks ?? new List<StoreLinkDto>(),
                     CompletionStatus = representative.CompletionStatus,

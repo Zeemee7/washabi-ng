@@ -455,6 +455,7 @@ namespace Washabi.Plugin
                 ReleaseYear = game.ReleaseYear.HasValue && game.ReleaseYear.Value > 0 ? game.ReleaseYear : null,
                 SourceLibraries = new List<string> { GetSourceName(game) },
                 CriticScore = game.CriticScore,
+                CommunityScore = game.CommunityScore,
                 DateAdded = GetDateAdded(game),
                 StoreLinks = GetStoreLinks(game),
                 CompletionStatus = GetCompletionStatusName(game),

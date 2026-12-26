@@ -11,6 +11,7 @@ public sealed class GameFingerprintTests
         Description = "<p>RTS</p>",
         ReleaseYear = 1995,
         CriticScore = 90,
+        CommunityScore = 92,
         DateAdded = "2026-03-01T12:00:00Z",
         CompletionStatus = "Played",
         SourceLibraries = ["Steam", "GOG"],
@@ -43,6 +44,7 @@ public sealed class GameFingerprintTests
     [InlineData("releaseYear")]
     [InlineData("sources")]
     [InlineData("criticScore")]
+    [InlineData("communityScore")]
     [InlineData("dateAdded")]
     [InlineData("links")]
     [InlineData("status")]
@@ -59,6 +61,7 @@ public sealed class GameFingerprintTests
             case "releaseYear": changed.ReleaseYear = 1996; break;
             case "sources": changed.SourceLibraries = ["Steam"]; break;
             case "criticScore": changed.CriticScore = 91; break;
+            case "communityScore": changed.CommunityScore = 93; break;
             case "dateAdded": changed.DateAdded = "2026-03-02T12:00:00Z"; break;
             case "links": changed.StoreLinks = [new StoreLinkDto { Name = "Steam", Url = "https://other" }]; break;
             case "status": changed.CompletionStatus = "Beaten"; break;

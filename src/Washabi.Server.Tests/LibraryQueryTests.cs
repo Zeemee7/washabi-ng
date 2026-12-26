@@ -15,6 +15,7 @@ public sealed class LibraryQueryTests
             Description = "RTS",
             ReleaseYear = 1995,
             CriticScore = 90,
+            CommunityScore = 91,
             DateAdded = "2026-03-01T12:00:00.0000000Z",
             CompletionStatus = "Played",
             SourceLibraries = ["Steam", "GOG"],
@@ -32,6 +33,7 @@ public sealed class LibraryQueryTests
             Description = "RPG",
             ReleaseYear = 2015,
             CriticScore = 93,
+            CommunityScore = 96,
             DateAdded = "2026-02-01T12:00:00.0000000Z",
             CompletionStatus = "Beaten",
             SourceLibraries = ["GOG"],
@@ -45,6 +47,7 @@ public sealed class LibraryQueryTests
             Description = "Shooter",
             ReleaseYear = 1993,
             CriticScore = 87,
+            CommunityScore = 90,
             DateAdded = "2026-01-01T12:00:00.0000000Z",
             CompletionStatus = "Playing",
             SourceLibraries = ["Steam"],
@@ -58,6 +61,7 @@ public sealed class LibraryQueryTests
             Description = "",
             ReleaseYear = null,
             CriticScore = null,
+            CommunityScore = null,
             DateAdded = null,
             CompletionStatus = null,
             SourceLibraries = ["Epic"],
@@ -79,13 +83,15 @@ public sealed class LibraryQueryTests
     }
 
     [Fact]
-    public void SortsByTitleReleaseYearCriticScoreAndDateAdded()
+    public void SortsByTitleReleaseYearCriticScoreCommunityScoreAndDateAdded()
     {
         Assert.Equal(["a", "c", "d", "b"], Ids(new GameQuery { Sort = "title", Order = "asc" }));
         Assert.Equal(["b", "a", "c", "d"], Ids(new GameQuery { Sort = "releaseYear", Order = "desc" }));
         Assert.Equal(["c", "a", "b", "d"], Ids(new GameQuery { Sort = "releaseYear", Order = "asc" }));
         Assert.Equal(["b", "a", "c", "d"], Ids(new GameQuery { Sort = "criticScore", Order = "desc" }));
         Assert.Equal(["c", "a", "b", "d"], Ids(new GameQuery { Sort = "criticScore", Order = "asc" }));
+        Assert.Equal(["b", "a", "c", "d"], Ids(new GameQuery { Sort = "communityScore", Order = "desc" }));
+        Assert.Equal(["c", "a", "b", "d"], Ids(new GameQuery { Sort = "communityScore", Order = "asc" }));
         Assert.Equal(["c", "b", "a", "d"], Ids(new GameQuery { Sort = "dateAdded", Order = "asc" }));
     }
 
@@ -107,6 +113,8 @@ public sealed class LibraryQueryTests
         Assert.Equal(["a"], Ids(new GameQuery { YearFrom = 1994, YearTo = 2000 }));
         Assert.Equal(["a", "b"], Ids(new GameQuery { ScoreFrom = 88 }));
         Assert.Equal(["c"], Ids(new GameQuery { ScoreTo = 88 }));
+        Assert.Equal(["a", "b"], Ids(new GameQuery { CommunityScoreFrom = 91 }));
+        Assert.Equal(["c"], Ids(new GameQuery { CommunityScoreTo = 90 }));
         Assert.Equal(["b"], Ids(new GameQuery
         {
             AddedFrom = DateTimeOffset.Parse("2026-02-01T00:00:00Z"),
@@ -142,6 +150,8 @@ public sealed class LibraryQueryTests
         Assert.Equal(2015, facets.ReleaseYearMax);
         Assert.Equal(87, facets.CriticScoreMin);
         Assert.Equal(93, facets.CriticScoreMax);
+        Assert.Equal(90, facets.CommunityScoreMin);
+        Assert.Equal(96, facets.CommunityScoreMax);
         Assert.Equal("2026-01-01", facets.DateAddedMin);
         Assert.Equal("2026-03-01", facets.DateAddedMax);
     }
@@ -162,6 +172,21 @@ public sealed class LibraryQueryTests
 
         context.Request.QueryString = new QueryString("?addedFrom=2026-13-99");
         Assert.False(GameQuery.TryParse(context.Request, out _, out _));
+
+        context.Request.QueryString = new QueryString("?sort=communityScore&order=desc&communityScoreFrom=80&communityScoreTo=95");
+        Assert.True(GameQuery.TryParse(context.Request, out var parsed, out _));
+        Assert.Equal("communityScore", parsed.Sort);
+        Assert.Equal(80, parsed.CommunityScoreFrom);
+        Assert.Equal(95, parsed.CommunityScoreTo);
+    }
+
+    [Fact]
+    public void Overview_IncludesCompletionStatusAndCommunityScore()
+    {
+        var (items, _) = LibraryQueryService.Query(Games, new GameQuery { Sort = "title", Order = "asc" });
+        var commandAndConquer = items.First();
+        Assert.Equal("Played", commandAndConquer.CompletionStatus);
+        Assert.Equal(91, commandAndConquer.CommunityScore);
     }
 
     [Fact]
@@ -177,6 +202,7 @@ public sealed class LibraryQueryTests
                 Description = "",
                 ReleaseYear = 1990 + index % 35,
                 CriticScore = index % 101,
+                CommunityScore = (index * 7) % 101,
                 DateAdded = new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero)
                     .AddMinutes(index)
                     .ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'"),
@@ -189,7 +215,7 @@ public sealed class LibraryQueryTests
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
         var (items, total) = LibraryQueryService.Query(
             games,
-            new GameQuery { Q = "command and conquer", Sort = "criticScore", Order = "desc", Page = 1, PageSize = 60 });
+            new GameQuery { Q = "command and conquer", Sort = "communityScore", Order = "desc", Page = 1, PageSize = 60 });
         stopwatch.Stop();
 
         Assert.Equal(60, items.Count);

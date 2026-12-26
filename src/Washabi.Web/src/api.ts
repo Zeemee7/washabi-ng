@@ -9,6 +9,8 @@ export interface GameOverview {
   thumbnailUrl: string;
   releaseYear: number | null;
   criticScore: number | null;
+  communityScore: number | null;
+  completionStatus: string | null;
   sourceLibraries: string[];
   isExample: boolean;
 }
@@ -17,7 +19,6 @@ export interface GameDetail extends GameOverview {
   description: string;
   dateAdded: string | null;
   storeLinks: StoreLink[];
-  completionStatus: string | null;
   categories: string[];
 }
 
@@ -38,6 +39,8 @@ export interface FacetsResponse {
   releaseYearMax: number | null;
   criticScoreMin: number | null;
   criticScoreMax: number | null;
+  communityScoreMin: number | null;
+  communityScoreMax: number | null;
   dateAddedMin: string | null;
   dateAddedMax: string | null;
 }
@@ -47,7 +50,7 @@ export interface AppInfo {
   protocolVersion: number;
 }
 
-export type SortField = 'dateAdded' | 'title' | 'releaseYear' | 'criticScore';
+export type SortField = 'dateAdded' | 'title' | 'releaseYear' | 'criticScore' | 'communityScore';
 export type SortOrder = 'asc' | 'desc';
 
 export interface FilterState {
@@ -58,6 +61,8 @@ export interface FilterState {
   yearTo: string;
   scoreFrom: string;
   scoreTo: string;
+  communityScoreFrom: string;
+  communityScoreTo: string;
   addedFrom: string;
   addedTo: string;
 }
@@ -70,6 +75,8 @@ export const EMPTY_FILTERS: FilterState = {
   yearTo: '',
   scoreFrom: '',
   scoreTo: '',
+  communityScoreFrom: '',
+  communityScoreTo: '',
   addedFrom: '',
   addedTo: ''
 };
@@ -116,6 +123,12 @@ export function buildGamesQuery(params: GamesQueryParams): string {
   }
   if (params.filters.scoreTo.trim()) {
     query.set('scoreTo', params.filters.scoreTo.trim());
+  }
+  if (params.filters.communityScoreFrom.trim()) {
+    query.set('communityScoreFrom', params.filters.communityScoreFrom.trim());
+  }
+  if (params.filters.communityScoreTo.trim()) {
+    query.set('communityScoreTo', params.filters.communityScoreTo.trim());
   }
   if (params.filters.addedFrom.trim()) {
     query.set('addedFrom', params.filters.addedFrom.trim());
@@ -169,6 +182,7 @@ export function countActiveFilters(filters: FilterState): number {
     filters.statuses.length;
   if (filters.yearFrom.trim() || filters.yearTo.trim()) count += 1;
   if (filters.scoreFrom.trim() || filters.scoreTo.trim()) count += 1;
+  if (filters.communityScoreFrom.trim() || filters.communityScoreTo.trim()) count += 1;
   if (filters.addedFrom.trim() || filters.addedTo.trim()) count += 1;
   return count;
 }

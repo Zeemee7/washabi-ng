@@ -445,9 +445,16 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 4px 6px;
   font-size: 0.72rem;
   color: #c7dbd1;
+}
+
+.score-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .score-badge {
@@ -458,6 +465,27 @@ a {
   color: var(--neon-cyan);
   font-weight: 750;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.score-badge.community {
+  border-color: rgba(255, 61, 216, 0.42);
+  background: rgba(255, 61, 216, 0.14);
+  color: #ff8be8;
+}
+
+.card-status {
+  display: flex;
+}
+
+.status-pill {
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(45, 245, 255, 0.24);
+  background: rgba(45, 245, 255, 0.1);
+  color: #b7f8ff;
+  font-size: 0.62rem;
+  font-weight: 650;
   white-space: nowrap;
 }
 
@@ -964,7 +992,7 @@ a {
   }
 
   .card-overlay {
-    padding: 32px 7px 7px;
+    padding: 38px 7px 7px;
     gap: 3px;
   }
 
@@ -972,7 +1000,8 @@ a {
     font-size: 0.66rem;
   }
 
-  .source-pill {
+  .source-pill,
+  .status-pill {
     font-size: 0.56rem;
   }
 

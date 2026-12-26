@@ -19,3 +19,5 @@ The requirements originally allowed filtering on every list metadata field excep
 ## Decision
 
 Remove store links from the filterable fields. The filter panel only offers source library, completion status, categories, release year, critic score and date added. `FacetsResponse` no longer exposes store links, `GameQuery` ignores unknown query parameters such as `link`, and store links stay stored, synchronized and rendered in the game detail dialog.
+
+Addendum: the later requirement update added community score as an additional filter field; see [0011](0011-community-score-and-overview-fields.md). Store links remain excluded from filters.

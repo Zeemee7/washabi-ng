@@ -21,7 +21,8 @@ public sealed class SyncEngineTests
         DateTimeOffset? added = null,
         int? criticScore = 90,
         bool hidden = false,
-        bool withThumbnail = true)
+        bool withThumbnail = true,
+        int? communityScore = 85)
     {
         return new LocalGame
         {
@@ -31,6 +32,7 @@ public sealed class SyncEngineTests
             ReleaseYear = 1995,
             SourceLibraries = [source],
             CriticScore = criticScore,
+            CommunityScore = communityScore,
             DateAdded = added ?? new DateTimeOffset(2026, 3, 1, 12, 0, 0, TimeSpan.Zero),
             CompletionStatus = "Played",
             Categories = ["Strategy"],
@@ -240,6 +242,7 @@ public sealed class SyncEngineTests
         var game = Assert.Single(resolved);
         Assert.Equal("a", game.Id);
         Assert.Equal(["GOG", "Steam"], game.SourceLibraries);
+        Assert.Equal(85, game.CommunityScore);
     }
 
     [Fact]
@@ -260,6 +263,7 @@ public sealed class SyncEngineTests
         Assert.Equal("image/png", request.Thumbnail!.ContentType);
         Assert.Equal([1, 2, 3], Convert.FromBase64String(request.Thumbnail.DataBase64));
         Assert.Equal("2026-03-01T12:00:00.0000000Z", request.DateAdded);
+        Assert.Equal(85, request.CommunityScore);
     }
 
     [Fact]

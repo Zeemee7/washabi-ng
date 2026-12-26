@@ -12,6 +12,7 @@ const standardGames = [
     description: '<p>A classic real-time strategy game.</p>',
     releaseYear: 1995,
     criticScore: 90,
+    communityScore: 91,
     dateAdded: '2026-03-01T12:00:00.0000000Z',
     sources: ['Steam', 'GOG'],
     completionStatus: 'Played',
@@ -27,6 +28,7 @@ const standardGames = [
     description: '<p>An open-world role-playing game.</p>',
     releaseYear: 2015,
     criticScore: 93,
+    communityScore: 96,
     dateAdded: '2026-02-01T12:00:00.0000000Z',
     sources: ['GOG'],
     completionStatus: 'Beaten',
@@ -39,6 +41,7 @@ const standardGames = [
     description: '<p>Rip and tear.</p>',
     releaseYear: 1993,
     criticScore: 87,
+    communityScore: 90,
     dateAdded: '2026-01-01T12:00:00.0000000Z',
     sources: ['Steam'],
     completionStatus: 'Playing',
@@ -51,6 +54,7 @@ const standardGames = [
     description: '<p>Desert strategy.</p>',
     releaseYear: 1992,
     criticScore: 92,
+    communityScore: 92,
     dateAdded: '2025-12-01T12:00:00.0000000Z',
     sources: ['GOG'],
     completionStatus: 'Beaten',
@@ -63,6 +67,7 @@ const standardGames = [
     description: '<p>A tricky adventure.</p>',
     releaseYear: 1993,
     criticScore: 84,
+    communityScore: 88,
     dateAdded: '2025-11-01T12:00:00.0000000Z',
     sources: ['GOG'],
     completionStatus: 'Plan to Play',
@@ -92,7 +97,9 @@ test('empty library shows three clearly marked examples and the release version 
   const firstCard = page.locator('.game-card').first();
   await expect(firstCard).toContainText('Doom');
   await expect(firstCard).toContainText('1993');
-  await expect(firstCard).toContainText('87');
+  await expect(firstCard.locator('.score-badge.critic')).toContainText('87');
+  await expect(firstCard.locator('.score-badge.community')).toContainText('92');
+  await expect(firstCard.locator('.status-pill')).toContainText('Played');
   await expect(firstCard).toContainText('GOG');
   await expect(firstCard).not.toContainText('Fight your way through');
 });
@@ -107,6 +114,7 @@ test('synchronized games replace examples; search, detail view and HTML sanitiza
         '<p>Safe description text</p><script>window.__washabiXss = 2</script><img src="x" onerror="window.__washabiXss = 1"><form><input value="bad"></form>',
       releaseYear: 2020,
       criticScore: 70,
+      communityScore: 75,
       dateAdded: '2025-10-01T12:00:00.0000000Z',
       sources: ['Steam'],
       completionStatus: 'Played',
@@ -138,6 +146,8 @@ test('synchronized games replace examples; search, detail view and HTML sanitiza
   await expect(dialog.locator('#game-dialog-title')).toHaveText('Command & Conquer');
   await expect(dialog).toContainText('1995');
   await expect(dialog).toContainText('90');
+  await expect(dialog).toContainText('Community score');
+  await expect(dialog).toContainText('91');
   await expect(dialog).toContainText('2026-03-01');
   await expect(dialog).toContainText('Played');
   await expect(dialog).toContainText('Strategy');
@@ -175,6 +185,11 @@ test('sorting and filters cover all supported fields', async ({ page }) => {
   await page.getByRole('button', { name: /Sort direction/ }).click();
   await expect(titles).toHaveText(['Goblins 3', 'Doom', 'Command & Conquer', 'Dune 2', 'The Witcher 3']);
 
+  await page.getByLabel('Sort by').selectOption('communityScore');
+  await expect(titles).toHaveText(['The Witcher 3', 'Dune 2', 'Command & Conquer', 'Doom', 'Goblins 3']);
+  await page.getByRole('button', { name: /Sort direction/ }).click();
+  await expect(titles).toHaveText(['Goblins 3', 'Doom', 'Command & Conquer', 'Dune 2', 'The Witcher 3']);
+
   await page.getByRole('button', { name: 'Filters' }).click();
   const panel = page.getByRole('complementary', { name: 'Filters' });
   await expect(panel).toBeVisible();
@@ -182,7 +197,7 @@ test('sorting and filters cover all supported fields', async ({ page }) => {
   const sourceGroup = panel.getByRole('group', { name: 'Source libraries' });
   const statusGroup = panel.getByRole('group', { name: 'Completion status' });
   const categoryGroup = panel.getByRole('group', { name: 'Categories' });
-  await expect(panel.getByRole('group')).toHaveCount(6);
+  await expect(panel.getByRole('group')).toHaveCount(7);
   await expect(panel.getByRole('group', { name: 'Store links' })).toHaveCount(0);
 
   await sourceGroup.getByLabel('GOG').check();
@@ -209,6 +224,13 @@ test('sorting and filters cover all supported fields', async ({ page }) => {
   await expect(page.locator('.game-card')).toHaveCount(3);
   await panel.getByRole('button', { name: 'Clear all' }).click();
 
+  await panel.getByLabel('Community score min').fill('92');
+  await expect(page.locator('.game-card')).toHaveCount(2);
+  await panel.getByLabel('Community score max').fill('92');
+  await expect(page.locator('.game-card')).toHaveCount(1);
+  await expect(titles).toHaveText(['Dune 2']);
+  await panel.getByRole('button', { name: 'Clear all' }).click();
+
   await panel.getByLabel('Date added from').fill('2026-01-15');
   await panel.getByLabel('Date added to').fill('2026-02-15');
   await expect(page.locator('.game-card')).toHaveCount(1);
@@ -223,6 +245,7 @@ test('desktop and smartphone viewports show roughly 30 and 4 games at once', asy
     title: `Library Game ${index + 1}`,
     releaseYear: 2000 + (index % 20),
     criticScore: 60 + (index % 40),
+    communityScore: 55 + (index % 45),
     dateAdded: new Date(Date.UTC(2025, 0, 1, 0, index)).toISOString(),
     sources: ['Steam'],
     completionStatus: 'Played',
